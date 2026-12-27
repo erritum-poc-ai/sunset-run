@@ -202,6 +202,96 @@
         bottom: 22%;
       }
     }
+    #touch {
+      display: none;
+    }
+    .mobile #touch {
+      display: flex;
+      position: fixed;
+      inset: auto 3vw max(12px, env(safe-area-inset-bottom));
+      justify-content: space-between;
+      align-items: end;
+      pointer-events: none;
+    }
+    .mobile body {
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #touch div {
+      display: grid;
+      grid-template-columns: repeat(2, clamp(60px, 18vw, 78px));
+      grid-auto-rows: clamp(48px, 8vh, 64px);
+      gap: 7px;
+    }
+    #touch button {
+      pointer-events: auto;
+      touch-action: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #ffffff70;
+      border-radius: 15px;
+      background: #17152cda;
+      color: white;
+      font-size: 14px;
+      box-shadow: 0 3px 0 #19132e66;
+    }
+    #touch .arrow::before {
+      content: "";
+      display: block;
+      margin: auto;
+      width: 24px;
+      height: 20px;
+      background: currentColor;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    #touch [data-hold="KeyS"]::before { transform: rotate(180deg); }
+    #touch [data-hold="KeyA"]::before { transform: rotate(-90deg); }
+    #touch [data-hold="KeyD"]::before { transform: rotate(90deg); }
+    #touch #use {
+      grid-column: span 2;
+      background: #ffce49;
+      color: #19172f;
+    }
+    #touch button.held, #touch button:active {
+      background: #ffce49;
+      color: #19172f;
+      transform: translateY(2px);
+    }
+    .mobile nav, .mobile #hint, .mobile header { display: none; }
+    .mobile aside, .mobile section {
+      top: 10px;
+      padding: 7px;
+      font-size: 12px;
+      gap: 5px;
+    }
+    .mobile aside { max-width: min(50vw, 240px); }
+    .mobile h2 { font-size: 16px; margin: 2px 0; }
+    .mobile small { letter-spacing: 1px; font-size: 10px; }
+    .mobile section { max-width: 42vw; }
+    .mobile #face { width: 32px; height: 32px; }
+    .mobile #cash { font-size: 15px; }
+    .mobile footer {
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + clamp(158px, 24vh + 14px, 206px) + 10px);
+      font-size: 11px;
+    }
+    .mobile #map { width: clamp(72px, 13vh, 108px); margin-bottom: 3px; }
+    .mobile #speed { bottom: calc(170px + env(safe-area-inset-bottom)); font-size: 18px; }
+    .mobile #notice {
+      top: 120px;
+      max-width: 86vw;
+      white-space: normal;
+      padding: 7px 12px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .mobile dialog { padding: 16px; font-size: 14px; }
+    @media (max-height: 530px) and (min-width: 520px) {
+      .mobile footer { left: calc(3vw + 176px); bottom: 10px; }
+      .mobile #area, .mobile #label { display: none; }
+      .mobile #notice { top: 78px; }
+      .mobile #speed { bottom: 130px; }
+    }
   </style>
   <canvas id="world"></canvas>
   <header>SUNSET <span>RUN</span></header>
@@ -229,5 +319,20 @@
     <kbd>Q</kbd> Switch <kbd>Esc</kbd> Menu
   </nav>
   <dialog id="panel"></dialog>
+  <div id="touch" role="group" aria-label="Touch controls">
+    <div>
+      <button id="use" data-action="KeyE">Enter car</button>
+      <button data-action="KeyQ">Switch</button>
+      <button data-action="Escape">Menu</button>
+      <button class="arrow" aria-label="Left" data-hold="KeyA"></button>
+      <button class="arrow" aria-label="Right" data-hold="KeyD"></button>
+    </div>
+    <div>
+      <button id="boost" data-hold="ShiftLeft">Sprint</button>
+      <button class="arrow" aria-label="Forward" data-hold="KeyW"></button>
+      <button data-hold="Space">Brake</button>
+      <button class="arrow" aria-label="Reverse" data-hold="KeyS"></button>
+    </div>
+  </div>
   <script src="play.js"></script>
 </html>

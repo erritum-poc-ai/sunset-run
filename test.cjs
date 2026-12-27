@@ -2,6 +2,7 @@ const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
     channel:
       process.platform === "win32"
         ? "msedge"
@@ -18,9 +19,10 @@ const { chromium } = require("playwright-core"),
       errors.push(e);
     });
     await p.goto(
-      require("node:url").pathToFileURL(
-        require("node:path").resolve("index.html"),
-      ).href + "#test",
+      (process.env.GAME_URL ||
+        require("node:url").pathToFileURL(
+          require("node:path").resolve("index.html"),
+        ).href) + "#test",
     );
     await p.screenshot({ path: "shot.png" });
     assert.match(await p.locator("#name").textContent(), /PUCCA/);
@@ -57,7 +59,7 @@ const { chromium } = require("playwright-core"),
           interact();
         }
         arrive();
-        document.querySelectorAll("button")[deal].click();
+        document.querySelectorAll("dialog button")[deal].click();
         update(0);
         arrive();
         if (deal) {
@@ -69,7 +71,7 @@ const { chromium } = require("playwright-core"),
         }
         update(0);
         arrive();
-        document.querySelector("button").click();
+        document.querySelector("dialog button").click();
       }, deal);
       assert.equal(await p.evaluate(() => sim.data.win), deal + 1);
     }
@@ -83,8 +85,58 @@ const { chromium } = require("playwright-core"),
       true,
       750,
     ]);
+    const phone = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    phone.on("pageerror", (e) => errors.push(e));
+    const gameUrl = p.url();
+    await p.close();
+    await phone.goto(gameUrl);
+    await phone.locator("#use").tap();
+    assert.ok(await phone.evaluate(() => sim.drive));
+    const session = await phone.context().newCDPSession(phone);
+    async function point(name, id) {
+      const box = await phone
+        .getByRole("button", { name, exact: true })
+        .boundingBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
+    }
+    const touch = (type, ...touchPoints) =>
+      session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const forward = await point("Forward", 1),
+      right = await point("Right", 2);
+    const start = await phone.evaluate(() => sim.P.toArray());
+    await touch("touchStart", forward);
+    await touch("touchStart", forward, right);
+    await phone.waitForFunction(
+      ([x, , z]) => sim.P.x > x && sim.P.z < z,
+      start,
+    );
+    await touch("touchEnd");
+    assert.equal(await phone.locator(".held").count(), 0);
+    await phone.setViewportSize({ width: 844, height: 390 });
+    await phone.locator('[data-action="KeyQ"]').tap();
+    assert.equal(await phone.evaluate(() => sim.data.who), 1);
+    await touch("touchStart", await point("Boost", 1));
+    await touch("touchCancel");
+    assert.equal(await phone.locator(".held").count(), 0);
+    await touch("touchStart", await point("Forward", 1));
+    await touch(
+      "touchStart",
+      await point("Forward", 1),
+      await point("Menu", 2),
+    );
+    await touch("touchEnd");
+    await phone.locator("dialog").waitFor();
+    assert.equal(await phone.locator(".held").count(), 0);
+    await phone.getByText("Resume", { exact: true }).tap();
+    await phone.close();
     assert.deepEqual(errors, []);
-    console.log("Passed both jobs, switching, driving and save reload");
+    console.log(
+      "Passed both jobs, switching, driving, save reload and touch controls",
+    );
   } finally {
     await browser.close();
   }
