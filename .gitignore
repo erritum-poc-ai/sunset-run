@@ -1,2 +1,7 @@
 node_modules/
 shot*.png
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+dist/

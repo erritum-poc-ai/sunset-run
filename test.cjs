@@ -2,7 +2,7 @@ const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({
-    channel: "msedge",
+    channel: process.platform === "win32" ? "msedge" : undefined,
     args: ["--enable-unsafe-swiftshader"],
   });
   try {
@@ -85,3 +85,4 @@ const { chromium } = require("playwright-core"),
   console.error(e);
   process.exitCode = 1;
 });
+
