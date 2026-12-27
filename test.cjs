@@ -164,11 +164,43 @@ const { chromium } = require("playwright-core"),
     await touch("touchEnd");
     await phone.locator("dialog").waitFor();
     assert.equal(await phone.locator(".held").count(), 0);
+    await phone.getByText("Sound & music", { exact: true }).tap();
+    await phone.getByText("Sound effects · On").tap();
+    await phone.getByText("Sound effects · Off").tap();
+    const chooser = phone.waitForEvent("filechooser");
+    await phone.getByText("Choose music").tap();
+    // Pad the local test step to keep track changes deterministic on slower runners.
+    const sample = Buffer.from(
+      require("node:fs").readFileSync("step.js", "utf8").split('"')[1],
+      "base64",
+    );
+    const fixture = Buffer.concat([sample, Buffer.alloc(22050 * 2 * 15)]);
+    fixture.writeUInt32LE(fixture.length - 8, 4);
+    const dataOffset = fixture.indexOf("data") + 4;
+    fixture.writeUInt32LE(fixture.length - dataOffset - 4, dataOffset);
+    await (
+      await chooser
+    ).setFiles(
+      ["one.wav", "two.wav"].map((name) => ({
+        name,
+        mimeType: "audio/wav",
+        buffer: fixture,
+      })),
+    );
+    await phone.waitForFunction(
+      () => document.querySelector("audio").currentTime > 0,
+    );
+    await phone.getByText("Pause", { exact: true }).tap();
+    await phone.waitForFunction(() => document.querySelector("audio").paused);
+    await phone.getByText("Next track").tap();
+    await phone.getByText(/two\.wav/).waitFor();
     await phone.getByText("Resume", { exact: true }).tap();
+    await phone.waitForFunction(() => !document.querySelector("audio").paused);
+
     await phone.close();
     assert.deepEqual(errors, []);
     console.log(
-      "Passed both jobs, switching, driving, save reload and touch controls",
+      "Passed both jobs, switching, driving, save reload touch controls and local audio",
     );
   } finally {
     await browser.close();

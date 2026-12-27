@@ -1,3 +1,4 @@
+import { effect, soundMenu } from "./sound.js";
 import * as T from "three";
 const el = (id) => document.getElementById(id),
   PI = Math.PI,
@@ -676,6 +677,7 @@ function interact() {
       data.cash += pay;
       data.rep += data.deal ? 2 : 1;
       data.win++;
+      effect("reward");
       data.stage = 5;
       panel(
         "Job complete",
@@ -713,6 +715,7 @@ function interact() {
         z = C.z - sin(yaw) * 2 * s;
       if (valid(x, z, 0.5)) {
         drive = false;
+        effect("exit");
         P.set(x, 0, z);
         v = 0;
         return;
@@ -720,6 +723,7 @@ function interact() {
     }
   } else if (dist(P, C) < 6) {
     drive = true;
+    effect("enter");
     P.copy(C);
     yaw = car.rotation.y;
     v = 0;
@@ -770,6 +774,16 @@ function pause() {
       data.win,
     [
       ["Resume", () => {}],
+      [
+        "Sound & music",
+        () => {
+          panel("Sound & music", "", [
+            ["Resume", () => {}],
+            ["Back", pause],
+          ]);
+          soundMenu(menu);
+        },
+      ],
       ["Garage • Upgrades", garage],
       ["Return to beach with car", reset],
       [
@@ -802,6 +816,7 @@ function action(code) {
   if (code === "KeyE") interact();
   if (code === "KeyQ") {
     data.who ^= 1;
+    effect("switch", data.who);
     toast(data.who ? "Garu • Fast driver" : "Pucca • Fast runner");
   }
   save();
@@ -965,8 +980,16 @@ function update(dt) {
   let x = P.x - sin(yaw) * dt * v,
     z = P.z - cos(yaw) * dt * v,
     r = drive ? 1.46 : 0.4;
+  const oldX = P.x,
+    oldZ = P.z;
   if (valid(x, P.z, r)) P.x = x;
   if (valid(P.x, z, r)) P.z = z;
+  if (
+    !drive &&
+    Math.hypot(P.x - oldX, P.z - oldZ) > 0.001 &&
+    Math.floor((time * 14) / PI) !== Math.floor(((time - dt) * 14) / PI)
+  )
+    effect("step", data.who);
   if (drive) {
     C.copy(P);
     car.rotation.y = yaw;
