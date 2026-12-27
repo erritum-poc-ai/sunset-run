@@ -127,6 +127,9 @@ const { chromium } = require("playwright-core"),
     }
     await checkVisibleControls("#use");
     assert.ok(await phone.evaluate(() => sim.drive));
+    await phone.locator("#radio").tap();
+    await phone.getByText("Sol Bay Radio").waitFor();
+    await phone.getByText("Resume", { exact: true }).tap();
     async function point(name, id) {
       const box = await phone
         .getByRole("button", { name, exact: true })
@@ -194,6 +197,19 @@ const { chromium } = require("playwright-core"),
     await phone.waitForFunction(() => document.querySelector("audio").paused);
     await phone.getByText("Next track").tap();
     await phone.getByText(/two\.wav/).waitFor();
+    await phone.getByText("Previous", { exact: true }).tap();
+    await phone.getByText(/one\.wav/).waitFor();
+    const link = phone.locator(".deck a");
+    assert.equal(await link.getAttribute("href"), "https://open.spotify.com/");
+    assert.equal(await link.getAttribute("target"), "_blank");
+    await link.evaluate((a) =>
+      a.addEventListener("click", (e) => e.preventDefault(), { once: true }),
+    );
+    await link.tap();
+    assert.ok(
+      await phone.evaluate(() => document.querySelector("audio").paused),
+    );
+    await phone.getByText("Play", { exact: true }).tap();
     await phone.getByText("Resume", { exact: true }).tap();
     await phone.waitForFunction(() => !document.querySelector("audio").paused);
 

@@ -8,7 +8,7 @@ A single-player 3D driving RPG prototype in Sol Bay. Play as Pucca the courier o
 
 ## Sound and music
 
-Open Menu (Esc on desktop) → Sound & music. Toggle character effects or select one or more local audio files. Tracks play in sequence and repeat until paused. The playlist lasts until reload and files never leave the device.
+Tap Radio beside the speedometer, press R, or open Menu → Sound & music. Open Spotify pauses the local player and opens Spotify separately. Spotify handles login and playback. Toggle character effects or select one or more local audio files. Tracks play in sequence and repeat until paused. The playlist lasts until reload and files never leave the device.
 
 ## Play offline
 

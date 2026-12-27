@@ -99,17 +99,36 @@ picker.onchange = () => {
   showTracks();
 };
 const tracks = document.createElement("div");
+const seek = document.createElement("input");
+seek.type = "range";
+seek.setAttribute("aria-label", "Track position");
+seek.step = "0.1";
+seek.oninput = () => {
+  if (Number.isFinite(player.duration)) player.currentTime = Number(seek.value);
+};
+player.ontimeupdate = player.ondurationchange = () => {
+  seek.disabled = !Number.isFinite(player.duration);
+  seek.max = player.duration || 1;
+  seek.value = player.currentTime;
+};
 function showTracks() {
   tracks.replaceChildren(status);
   refresh();
   if (!files.length) return;
-  tracks.append(toggle);
+  const row = document.createElement("div");
+  row.className = "row";
+  row.append(toggle);
   if (files.length > 1) {
-    const next = document.createElement("button");
+    const previous = document.createElement("button"),
+      next = document.createElement("button");
+    previous.textContent = "Previous";
+    previous.onclick = () => select((index + files.length - 1) % files.length);
     next.textContent = "Next track";
     next.onclick = () => select((index + 1) % files.length);
-    tracks.append(next);
+    row.prepend(previous);
+    row.append(next);
   }
+  tracks.append(seek, row);
 }
 export function soundMenu(menu) {
   const effects = document.createElement("button"),
@@ -130,5 +149,14 @@ export function soundMenu(menu) {
   choose.textContent = "Choose music";
   choose.onclick = () => picker.click();
   showTracks();
-  menu.querySelector("p").replaceWith(effects, tracks, choose);
+  const deck = document.createElement("div");
+  deck.className = "deck";
+  deck.innerHTML = `<div><small>ON THIS DEVICE</small></div>
+    <div><a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Open Spotify ↗</a>
+    <p class="note">Opens separately. Start playback in Spotify, then return to the game.</p></div>`;
+  deck.querySelector("a").onclick = () => player.pause();
+  effects.className = choose.className = "secondary";
+  deck.firstElementChild.append(tracks, choose);
+  deck.lastElementChild.append(effects);
+  menu.querySelector("p").replaceWith(deck);
 }

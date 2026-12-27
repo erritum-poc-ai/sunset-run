@@ -631,9 +631,8 @@ function mission() {
   el("heat").textContent = heat ? "★★★" : "";
   el("area").textContent =
     P.x > -30 ? "Palm Beach" : P.z < -110 ? "Neon Heights" : "Sol Marina";
-  el("speed").textContent = drive
-    ? Math.round(Math.abs(v) * 3.6) + " KM/H"
-    : "";
+  el("speed").hidden = !drive;
+  el("kmh").textContent = drive ? Math.round(Math.abs(v) * 3.6) + " KM/H" : "";
   el("action").textContent = drive ? "Exit" : "Enter car";
   const hint =
     goal && dist(P, goal) < 5 && stage !== 0
@@ -764,6 +763,15 @@ function garage() {
     [...options, ["Back", pause]],
   );
 }
+function radio() {
+  panel("Sol Bay Radio", "", [
+    ["Resume", () => {}],
+    ["Back", pause],
+  ]);
+  soundMenu(menu);
+  menu.scrollTop = 0;
+}
+el("radio").onclick = radio;
 function pause() {
   panel(
     "Cruise controls",
@@ -774,16 +782,7 @@ function pause() {
       data.win,
     [
       ["Resume", () => {}],
-      [
-        "Sound & music",
-        () => {
-          panel("Sound & music", "", [
-            ["Resume", () => {}],
-            ["Back", pause],
-          ]);
-          soundMenu(menu);
-        },
-      ],
+      ["Sound & music", radio],
       ["Garage • Upgrades", garage],
       ["Return to beach with car", reset],
       [
@@ -805,6 +804,7 @@ function pause() {
 }
 onkeydown = (e) => {
   if (menu.open || e.repeat) return;
+  if (e.code === "KeyR") return radio();
   keys.add(e.code);
   if (e.code === "Escape") e.preventDefault();
   action(e.code);
