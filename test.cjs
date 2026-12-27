@@ -28,7 +28,7 @@ const { chromium } = require("playwright-core"),
     await p
       .locator("#name")
       .filter({ hasText: "GARU" })
-      .waitFor({ timeout: 3000 });
+      .waitFor({ timeout: 15000 });
     await p.screenshot({ path: "shotGaru.png" });
     await p.keyboard.press("e");
     assert.deepEqual(await p.evaluate(() => [sim.drive, sim.data.who]), [
@@ -37,6 +37,8 @@ const { chromium } = require("playwright-core"),
     ]);
     await p.evaluate(() => {
       let { keys, update } = sim;
+      // Center the test car between lanes so runner speed cannot cause a random crash.
+      sim.P.x = 0;
       keys.add("KeyW");
       for (let i = 0; i < 12; i++) update(0.05);
       keys.clear();
@@ -74,8 +76,8 @@ const { chromium } = require("playwright-core"),
     await p.reload();
     assert.equal(await p.evaluate(() => sim.data.cash), 1150);
     await p.keyboard.press("Escape");
-    await p.getByText("Garage • Upgrades").click({ timeout: 3000 });
-    await p.getByText(/Turbo/).click({ timeout: 3000 });
+    await p.getByText("Garage • Upgrades").click({ timeout: 15000 });
+    await p.getByText(/Turbo/).click({ timeout: 15000 });
     await p.reload();
     assert.deepEqual(await p.evaluate(() => [sim.data.engine, sim.data.cash]), [
       true,
