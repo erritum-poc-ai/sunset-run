@@ -253,10 +253,10 @@ function actor(rio) {
     legs = [],
     eyes = [],
     arms = [];
-  const hair = rio ? 0x152146 : 0x451837,
+  const hair = rio ? 0x10122c : 0x230f26,
     coat = rio ? 0x2847db : 0xff3859,
     accent = rio ? 0x24ead5 : yellow,
-    skin = rio ? 0xffb786 : 0xffcd9e;
+    skin = rio ? 0xffc898 : 0xffdbb0;
   const oval = (c, x, y, z, w, h, d, a = 0) =>
     shape(body, c, x, y, z, w, h, d, round, a);
   shape(g, ink, 0, 0.05, 0, 1.22, 0.05, 1, ball);
@@ -271,15 +271,32 @@ function actor(rio) {
     const eye = group(body);
     eye.position.set(s * 0.29, 1.57, -0.7);
     eyes.push(eye);
-    shape(eye, 0x210f26, 0, 0, 0, 0.119, rio ? 0.18 : 0.221, 0.073, round);
-    shape(eye, white, -0.016, 0.041, -0.036, 0.038, 0.044, 0.02, round);
-    oval(0xff7880, s * 0.435, 1.432, -0.622, 0.188, 0.082, 0.047);
+    if (rio) shape(eye, 0x131224, 0, 0, 0, 0.105, 0.175, 0.07, round);
+    else {
+      const arch = new T.QuadraticBezierCurve3(
+        new T.Vector3(-0.112, -0.015, -0.024),
+        new T.Vector3(0, 0.113, -0.05),
+        new T.Vector3(0.112, -0.015, -0.024),
+      );
+      shape(
+        eye,
+        0x191121,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        new T.TubeGeometry(arch, 14, 0.027, 8, false),
+      );
+    }
+    oval(0xff7281, s * 0.435, 1.432, -0.622, 0.217, 0.124, 0.047);
     if (rio) {
-      oval(hair, s * 0.288, 1.744, -0.69, 0.207, 0.052, 0.04, s * 0.25);
+      oval(hair, s * 0.288, 1.744, -0.69, 0.26, 0.066, 0.04, s * 0.35);
       oval(ink, 0.823 * s, 1.64, 0, 0.29, 0.61, 0.62);
       oval(accent, 0.878 * s, 1.64, 0, 0.24, 0.49, 0.49);
       oval(coat, 0.927 * s, 1.64, 0, 0.182, 0.33, 0.33);
-    } else oval(hair, s * 0.355, 1.667, -0.7, 0.115, 0.032, 0.04, s * 0.49);
+    }
     const arm = group(body);
     arm.position.set(s * 0.36, 0.948, 0);
     arms.push(arm);
@@ -327,12 +344,39 @@ function actor(rio) {
   shape(body, ink, 0, 0.81, 0.343, 0.112, 0.82, 0.066, cube, -0.84);
   oval(accent, -0.139, 0.698, 0.359, 0.59, 0.427, 0.25);
   oval(white, -0.139, 0.712, 0.483, 0.14, 0.14, 0.036);
+  // Give the actors flat fills and a separate ink silhouette around the larger shapes.
+  const inkEdge = new T.MeshBasicMaterial({
+    color: 0x120d21,
+    side: T.BackSide,
+  });
+  const parts = [];
+  g.traverse((node) => {
+    if (node.isMesh) parts.push(node);
+  });
+  for (const part of parts) {
+    part.material = new T.MeshBasicMaterial({ color: part.material.color });
+    const size = part.scale;
+    if (
+      Math.min(size.x, size.y, size.z) < 0.18 ||
+      part.geometry.type === "TubeGeometry"
+    )
+      continue;
+    const edge = new T.Mesh(part.geometry, inkEdge);
+    edge.scale.set(1 + 0.058 / size.x, 1 + 0.058 / size.y, 1 + 0.058 / size.z);
+    part.add(edge);
+  }
+  const head = group(body);
+  for (const part of [...body.children]) {
+    if (part.position.y > 1.2) head.add(part);
+  }
+  head.scale.set(1.17, 1.065, 1.08);
+  head.position.y = -0.16;
   g.userData = { legs, body, eyes, arms };
   return g;
 }
 function portrait(hero, index) {
   const studio = new T.Scene(),
-    lens = new T.OrthographicCamera(-1.08, 1.08, 1.08, -1.08, 0.1, 10);
+    lens = new T.OrthographicCamera(-1.27, 1.27, 1.27, -1.27, 0.1, 10);
   studio.background = new T.Color(index ? 0x51e5da : 0xffae42);
   studio.add(
     hero,
