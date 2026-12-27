@@ -6,6 +6,10 @@ A single-player 3D driving RPG prototype in Sol Bay. Play as Pucca the courier o
 
 ![Sunset Run on Palm Beach](preview.png)
 
+## Sound and music
+
+Open Menu (Esc on desktop) → Sound & music. Toggle character effects or select one or more local audio files. Tracks play in sequence and repeat until paused. The playlist lasts until reload and files never leave the device.
+
 ## Play offline
 
 Download and extract the repository, then open **index.html** in a browser with WebGL 2. Keep play.js beside it. The game starts immediately. On touchscreens, hold ▲ or ▼ to move, and use ◀ or ▶ with your other thumb to steer. Hold Sprint or Boost for faster forward movement. Tap the yellow button to enter, exit or interact. Switch changes characters and Menu pauses the game.\n\nOn a keyboard, press E to enter the pink coupe, then follow the gold marker north. Slow down and press E again at the café.
