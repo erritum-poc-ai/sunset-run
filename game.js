@@ -246,59 +246,104 @@ for (let [geo, list] of batches) {
   scene.add(m);
 }
 batches.clear();
+const round = new T.SphereGeometry(0.5, 32, 24);
 function actor(rio) {
   const g = group(),
-    fur = rio ? 0x827991 : 0xff7021,
-    coat = rio ? 0xff3362 : 0x1966cf;
+    body = group(g),
+    legs = [],
+    eyes = [],
+    arms = [];
+  const hair = rio ? 0x152146 : 0x451837,
+    coat = rio ? 0x2847db : 0xff3859,
+    accent = rio ? 0x24ead5 : yellow,
+    skin = rio ? 0xffb786 : 0xffcd9e;
+  const oval = (c, x, y, z, w, h, d, a = 0) =>
+    shape(body, c, x, y, z, w, h, d, round, a);
   shape(g, ink, 0, 0.05, 0, 1.22, 0.05, 1, ball);
-  let body = group(g),
-    legs = [];
-  shape(body, coat, 0, 0.83, 0, 0.86, 0.85, 0.59, ball);
-  shape(body, yellow, 0, 1.12, 0, 0.87, 0.2, 0.69, tube);
-  shape(body, fur, 0, 1.61, 0, 1.31, 1.07, 1.04, ball);
-  shape(body, white, 0, 1.42, -0.33, 1, 0.53, 0.47, ball);
-  shape(body, ink, 0, 1.48, -0.58, 0.16, 0.11, 0.1, ball);
+  oval(coat, 0, 0.78, 0, 0.84, 0.83, 0.64);
+  oval(white, 0, 0.77, -0.23, 0.36, 0.68, 0.2);
+  oval(accent, 0, 0.95, 0.21, 0.79, 0.48, 0.48);
+  oval(hair, 0, 1.76, 0.075, 1.73, 1.54, 1.45);
+  oval(skin, 0, 1.58, -0.215, 1.49, 1.13, 1.04);
   for (let s of [-1, 1]) {
-    shape(body, fur, s * 0.43, 2, 0, 0.55, 0.7, 0.46, cone, -s * 0.27);
-    shape(body, ink, s * 0.43, 2, -0.083, 0.32, 0.48, 0.35, cone, -s * 0.27);
-    if (rio) shape(body, ink, s * 0.3, 1.64, -0.43, 0.52, 0.31, 0.15, ball);
-    shape(
-      body,
-      rio ? white : ink,
-      s * 0.26,
-      1.66,
-      -0.51,
-      0.105,
-      0.17,
-      0.08,
-      ball,
-    );
-    shape(body, coat, s * 0.42, 0.85, 0, 0.28, 0.55, 0.35, ball, s * 0.22);
-    shape(body, ink, s * 0.47, 0.63, -0.05, 0.26, 0.26, 0.26, ball);
+    oval(skin, 0.71 * s, 1.5, -0.14, 0.24, 0.31, 0.21);
+    oval(hair, s * 0.68, 1.85, -0.27, 0.26, 0.68, 0.36, s * 0.21);
+    const eye = group(body);
+    eye.position.set(s * 0.29, 1.57, -0.7);
+    eyes.push(eye);
+    shape(eye, 0x210f26, 0, 0, 0, 0.119, rio ? 0.18 : 0.221, 0.073, round);
+    shape(eye, white, -0.016, 0.041, -0.036, 0.038, 0.044, 0.02, round);
+    oval(0xff7880, s * 0.435, 1.432, -0.622, 0.188, 0.082, 0.047);
+    if (rio) {
+      oval(hair, s * 0.288, 1.744, -0.69, 0.207, 0.052, 0.04, s * 0.25);
+      oval(ink, 0.823 * s, 1.64, 0, 0.29, 0.61, 0.62);
+      oval(accent, 0.878 * s, 1.64, 0, 0.24, 0.49, 0.49);
+      oval(coat, 0.927 * s, 1.64, 0, 0.182, 0.33, 0.33);
+    } else oval(hair, s * 0.355, 1.667, -0.7, 0.115, 0.032, 0.04, s * 0.49);
+    const arm = group(body);
+    arm.position.set(s * 0.36, 0.948, 0);
+    arms.push(arm);
+    arm.rotation.z = s * 0.34;
+    shape(arm, coat, 0, -0.16, 0, 0.31, 0.5, 0.37, round);
+    shape(arm, accent, 0, -0.314, 0, 0.27, 0.105, 0.29, tube);
+    shape(arm, skin, 0, -0.427, 0, 0.244, 0.247, 0.27, round);
     let l = group(g);
-    l.position.x = s * 0.2;
+    l.position.x = s * 0.19;
     legs.push(l);
-    shape(l, ink, 0, 0.39, 0, 0.27, 0.5, 0.34);
-    shape(l, white, 0, 0.16, -0.05, 0.32, 0.21, 0.51);
+    shape(l, ink, 0, 0.39, 0, 0.29, 0.5, 0.36, round);
+    shape(l, white, 0, 0.173, -0.066, 0.344, 0.28, 0.56, round);
+    shape(l, coat, 0, 0.115, -0.066, 0.35, 0.12, 0.55, round);
   }
-  shape(body, fur, 0.29, 0.63, 0.48, 0.39, 0.38, 0.88, ball, 0, 0.64, -0.35);
-  shape(
-    body,
-    rio ? ink : white,
-    0.5,
-    0.76,
-    0.74,
-    0.32,
-    0.32,
-    0.42,
-    ball,
-    0,
-    0.64,
-    -0.35,
-  );
-  shape(body, white, 0, 0.92, 0.293, 0.21, 0.21, 0.04, cube, 0.78);
-  g.userData = { legs, body };
+  oval(hair, 0, 2.09, -0.28, 1.55, 0.81, 0.92);
+  oval(hair, 0.29, 2.025, -0.592, 0.882, 0.343, 0.318, -0.38);
+  oval(hair, -0.397, 1.984, -0.54, 0.615, 0.333, 0.264, 0.549);
+  if (rio) {
+    oval(accent, 0, 1.91, 0.06, 1.8, 1.43, 0.243);
+    oval(hair, 0.134, 2.39, -0.27, 0.95, 0.35, 0.63, 0.29);
+    oval(0x1cbacb, 0.278, 2.053, -0.731, 0.48, 0.093, 0.066, -0.39);
+    oval(ink, -0.015, 1.371, -0.707, 0.164, 0.038, 0.032, 0.16);
+  } else {
+    oval(hair, -0.874, 2.178, 0.138, 0.83, 0.667, 0.71, -0.68);
+    oval(hair, -1.053, 1.979, 0.14, 0.44, 0.65, 0.59, -0.54);
+    oval(accent, -0.67, 2.21, -0.01, 0.38, 0.57, 0.59, 0.66);
+    for (let j = 0; j < 5; j++) {
+      let a = j * PI * 0.4;
+      oval(
+        yellow,
+        -0.665 + 0.096 * sin(a),
+        2.18 + 0.096 * cos(a),
+        -0.572,
+        0.133,
+        0.251,
+        0.1,
+        -a,
+      );
+    }
+    oval(pink, -0.665, 2.18, -0.625, 0.143, 0.143, 0.1);
+    oval(ink, 0, 1.377, -0.71, 0.194, 0.131, 0.034);
+    oval(0xff547b, 0, 1.35, -0.725, 0.133, 0.066, 0.015);
+  }
+  // Cross-body courier bag
+  shape(body, ink, 0, 0.81, 0.343, 0.112, 0.82, 0.066, cube, -0.84);
+  oval(accent, -0.139, 0.698, 0.359, 0.59, 0.427, 0.25);
+  oval(white, -0.139, 0.712, 0.483, 0.14, 0.14, 0.036);
+  g.userData = { legs, body, eyes, arms };
   return g;
+}
+function portrait(hero, index) {
+  const studio = new T.Scene(),
+    lens = new T.OrthographicCamera(-1.08, 1.08, 1.08, -1.08, 0.1, 10);
+  studio.background = new T.Color(index ? 0x51e5da : 0xffae42);
+  studio.add(
+    hero,
+    new T.HemisphereLight(0xffffff, 0xffe6ef, 2.1),
+    light.clone(),
+  );
+  lens.position.set(0, 1.61, -5);
+  lens.lookAt(0, 1.61, 0);
+  renderer.setSize(180, 180, false);
+  renderer.render(studio, lens);
+  return renderer.domElement.toDataURL();
 }
 function auto(color, police = false) {
   let g = group();
@@ -356,6 +401,10 @@ const player = group(),
   car = auto(pink),
   cop = auto(0xf7f6ff, true),
   traffic = [];
+const portraits = heroes.map(portrait);
+resize();
+let previous = -1,
+  facing = PI;
 heroes.forEach((g) => player.add(g));
 player.position.set(2.6, 0, -13);
 car.position.set(-0.85, 0, -17.3);
@@ -452,7 +501,10 @@ function mission() {
   el("title").textContent = stageTitle;
   el("job").textContent =
     objective + (goal ? "  •  " + Math.round(dist(P, goal)) + " m" : "");
-  el("face").textContent = data.who ? "🦝" : "🦊";
+  if (previous !== data.who) {
+    previous = data.who;
+    el("face").src = portraits[previous];
+  }
   el("name").textContent =
     (data.who ? "RIO" : "KIT") + "   •   REP " + data.rep;
   el("cash").textContent = "$" + data.cash;
@@ -708,12 +760,26 @@ function update(dt) {
     C.copy(P);
     car.rotation.y = yaw;
   }
-  player.rotation.y = yaw;
+  facing = T.MathUtils.damp(
+    facing,
+    Math.abs(v) < 0.1 && !turn ? PI : 0,
+    10,
+    dt,
+  );
+  player.rotation.y = yaw + facing;
   player.visible = !drive;
   heroes.forEach((g, i) => {
     g.visible = i === data.who;
     let stride = sin(time * 14) * Math.min(1, Math.abs(v) / 4);
-    g.userData.body.position.y = Math.abs(stride) * 0.08;
+    g.userData.body.position.y =
+      Math.abs(stride) * 0.08 + sin(time * 3) * 0.018;
+    g.userData.body.rotation.z = sin(time * 2) * 0.025;
+    g.userData.eyes.forEach(
+      (eye) => (eye.scale.y = time % 3.5 > 3.36 ? 0.1 : 1),
+    );
+    g.userData.arms.forEach(
+      (arm, j) => (arm.rotation.x = stride * (j ? 0.78 : -0.78)),
+    );
     g.userData.legs.forEach(
       (l, j) => (l.position.z = stride * (j ? 0.19 : -0.19)),
     );

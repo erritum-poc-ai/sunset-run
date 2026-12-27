@@ -1,6 +1,6 @@
 # Sunset Run
 
-A single-player 3D driving RPG prototype in Sol Bay. Play as Kit the fox or Rio the raccoon, meet Luna at the beach café, and choose between a food delivery and a high-risk courier job.
+A single-player 3D driving RPG prototype in Sol Bay. Play as Kit the courier or Rio the street racer, meet Luna at the beach café, and choose between a food delivery and a high-risk courier job.
 
 ![Sunset Run on Palm Beach](preview.png)
 
@@ -29,3 +29,6 @@ Use Node.js 22+ and npm ci, then npm run build after editing game.js. Commit the
 Run npm test with Microsoft Edge installed. The smoke test uses Playwright with simulated travel between checkpoints. It checks movement, character switching, both jobs, payment, upgrades and saved state.
 
 This prototype has one repeatable branching mission. Traffic follows fixed lanes and patrols pursue directly, so the patrol can cut across buildings. Desktop keyboard controls only.
+
+
+![Rio at Palm Beach](rio.png)

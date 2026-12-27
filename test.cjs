@@ -19,6 +19,7 @@ const { chromium } = require("playwright-core"),
     );
     await p.screenshot({ path: "shot.png" });
     await p.keyboard.press("q");
+    await p.screenshot({ path: "shotRio.png" });
     await p.keyboard.press("e");
     assert.deepEqual(await p.evaluate(() => [sim.drive, sim.data.who]), [
       true,
