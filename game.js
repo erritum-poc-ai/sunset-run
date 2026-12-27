@@ -10,14 +10,33 @@ function rand() {
 const pick = (a) => a[Math.floor(rand() * a.length)];
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(62, 1, 0.12, 420);
-const renderer = new T.WebGLRenderer({ canvas: el("world"), antialias: true });
+const mobile =
+  navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
+document.documentElement.classList.toggle("mobile", mobile);
+const renderer = new T.WebGLRenderer({
+  canvas: el("world"),
+  antialias: !mobile,
+});
+const game = el("game");
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight;
+  // Browser bars and page zoom can leave only part of the layout viewport visible.
+  const view = window.visualViewport;
+  if (mobile && view) {
+    game.style.left = view.offsetLeft + "px";
+    game.style.top = view.offsetTop + "px";
+    game.style.width = Math.floor(view.width) + "px";
+    game.style.height = Math.floor(view.height) + "px";
+  }
+  const { clientWidth: width, clientHeight: height } = game;
+  if (!width || !height) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1 : 1.5));
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
   camera.updateProjectionMatrix();
 }
 onresize = resize;
+window.visualViewport?.addEventListener("resize", resize);
+window.visualViewport?.addEventListener("scroll", resize);
 resize();
 scene.fog = new T.FogExp2(0xffc2ab, 0.008);
 scene.add(new T.HemisphereLight(0xfffaff, 0xf3bacc, 1.85));
@@ -788,9 +807,6 @@ function action(code) {
   save();
 }
 onkeyup = (e) => keys.delete(e.code);
-const mobile =
-  navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
-document.documentElement.classList.toggle("mobile", mobile);
 const touches = new Map();
 const held = new Set();
 function syncTouches() {
@@ -802,40 +818,72 @@ function syncTouches() {
 function clearInput() {
   keys.clear();
   touches.clear();
+  taps.clear();
   syncTouches();
 }
-for (const button of document.querySelectorAll("[data-hold]")) {
-  button.onpointerdown = (event) => {
-    if (menu.open || event.button !== 0) return;
+// Keep short taps long enough for the simulation to register them.
+const taps = new Map();
+function press(button, id) {
+  if (menu.open) return;
+  if (button.dataset.action) return action(button.dataset.action);
+  touches.set(id, button);
+  taps.set(button.dataset.hold, time + 0.14);
+  syncTouches();
+}
+function release(id, cancelled) {
+  const button = touches.get(id);
+  if (!button) return;
+  if (cancelled) taps.delete(button.dataset.hold);
+  touches.delete(id);
+  syncTouches();
+}
+const controls = el("touch");
+controls.addEventListener(
+  "touchstart",
+  (event) => {
     event.preventDefault();
+    for (const finger of event.changedTouches) {
+      const button = finger.target.closest("button");
+      if (button) press(button, finger.identifier);
+    }
+  },
+  { passive: false },
+);
+for (const type of ["touchend", "touchcancel"]) {
+  controls.addEventListener(type, (event) => {
+    for (const finger of event.changedTouches)
+      release(finger.identifier, type === "touchcancel");
+  });
+}
+for (const button of controls.querySelectorAll("button")) {
+  button.onpointerdown = (event) => {
+    if (
+      event.button !== 0 ||
+      (event.pointerType === "touch" && "TouchEvent" in window)
+    )
+      return;
     button.setPointerCapture(event.pointerId);
-    touches.set(event.pointerId, button);
-    syncTouches();
+    press(button, "pointer" + event.pointerId);
   };
   button.onpointerup =
     button.onpointercancel =
     button.onlostpointercapture =
-      (event) => {
-        if (touches.delete(event.pointerId)) syncTouches();
-      };
-}
-for (const button of document.querySelectorAll("[data-action]")) {
-  // A second finger may not produce a click while the first holds a pedal.
-  button.onpointerdown = (event) => {
-    if (event.button === 0 && !menu.open) action(button.dataset.action);
-  };
+      (event) =>
+        release("pointer" + event.pointerId, event.type !== "pointerup");
   button.onclick = (event) => {
-    if (event.detail === 0 && !menu.open) action(button.dataset.action);
+    if (event.detail === 0 && button.dataset.action && !menu.open)
+      action(button.dataset.action);
   };
 }
 onblur = clearInput;
 document.addEventListener("visibilitychange", clearInput);
-window.addEventListener("resize", clearInput);
+window.addEventListener("pagehide", clearInput);
+function active(code) {
+  return held.has(code) || taps.get(code) > time;
+}
 function pressed(code) {
   return (
-    keys.has(code) ||
-    held.has(code) ||
-    (code === "KeyW" && held.has("ShiftLeft"))
+    keys.has(code) || active(code) || (code === "KeyW" && active("ShiftLeft"))
   );
 }
 
