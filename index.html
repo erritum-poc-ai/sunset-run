@@ -17,7 +17,19 @@
       overflow: hidden;
       user-select: none;
     }
+    #game {
+      position: fixed;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 100%;
+      max-height: 100dvh;
+      overflow: hidden;
+      container-type: size;
+    }
     #world {
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
       position: absolute;
       inset: 0;
     }
@@ -207,21 +219,28 @@
     }
     .mobile #touch {
       display: flex;
-      position: fixed;
-      inset: auto 3vw max(12px, env(safe-area-inset-bottom));
+      position: absolute;
+      z-index: 2;
+      left: max(3%, env(safe-area-inset-left));
+      right: max(3%, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
       justify-content: space-between;
       align-items: end;
-      pointer-events: none;
     }
-    .mobile body {
+
+    html.mobile, .mobile body {
+      overscroll-behavior: none;
+      overflow: hidden;
+    }
+    .mobile #touch, .mobile #world {
       touch-action: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
     #touch div {
       display: grid;
-      grid-template-columns: repeat(2, clamp(60px, 18vw, 78px));
-      grid-auto-rows: clamp(48px, 8vh, 64px);
+      grid-template-columns: repeat(2, clamp(48px, 19cqw, 76px));
+      grid-auto-rows: clamp(48px, 8cqh, 64px);
       gap: 7px;
     }
     #touch button {
@@ -265,34 +284,36 @@
       font-size: 12px;
       gap: 5px;
     }
-    .mobile aside { max-width: min(50vw, 240px); }
+    .mobile aside { left: 3%; max-width: min(50cqw, 240px); }
     .mobile h2 { font-size: 16px; margin: 2px 0; }
     .mobile small { letter-spacing: 1px; font-size: 10px; }
-    .mobile section { max-width: 42vw; }
+    .mobile section { right: 3%; max-width: 42cqw; }
     .mobile #face { width: 32px; height: 32px; }
     .mobile #cash { font-size: 15px; }
     .mobile footer {
-      bottom: calc(max(12px, env(safe-area-inset-bottom)) + clamp(158px, 24vh + 14px, 206px) + 10px);
+      left: 3%;
+      bottom: calc(max(16px, env(safe-area-inset-bottom)) + clamp(158px, 24cqh + 14px, 206px) + 10px);
       font-size: 11px;
     }
-    .mobile #map { width: clamp(72px, 13vh, 108px); margin-bottom: 3px; }
-    .mobile #speed { bottom: calc(170px + env(safe-area-inset-bottom)); font-size: 18px; }
+    .mobile #map { width: clamp(72px, 13cqh, 108px); margin-bottom: 3px; }
+    .mobile #speed { right: 3%; bottom: calc(170px + env(safe-area-inset-bottom)); font-size: 18px; }
     .mobile #notice {
       top: 120px;
-      max-width: 86vw;
+      max-width: 86cqw;
       white-space: normal;
       padding: 7px 12px;
       font-size: 13px;
       text-align: center;
     }
-    .mobile dialog { padding: 16px; font-size: 14px; }
-    @media (max-height: 530px) and (min-width: 520px) {
-      .mobile footer { left: calc(3vw + 176px); bottom: 10px; }
+    .mobile dialog { max-height: 86cqh; overflow: auto; padding: 16px; font-size: 14px; }
+    @container (max-height: 530px) and (min-width: 520px) {
+      .mobile footer { left: calc(3cqw + 176px); bottom: 10px; }
       .mobile #area, .mobile #label { display: none; }
       .mobile #notice { top: 78px; }
       .mobile #speed { bottom: 130px; }
     }
   </style>
+  <main id="game">
   <canvas id="world"></canvas>
   <header>SUNSET <span>RUN</span></header>
   <aside>
@@ -334,5 +355,6 @@
       <button class="arrow" aria-label="Reverse" data-hold="KeyS"></button>
     </div>
   </div>
-  <script src="play.js"></script>
+  </main>
+  <script src="play.js?v=touch2"></script>
 </html>

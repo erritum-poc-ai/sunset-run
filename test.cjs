@@ -94,9 +94,39 @@ const { chromium } = require("playwright-core"),
     const gameUrl = p.url();
     await p.close();
     await phone.goto(gameUrl);
-    await phone.locator("#use").tap();
-    assert.ok(await phone.evaluate(() => sim.drive));
     const session = await phone.context().newCDPSession(phone);
+    async function checkVisibleControls(selector) {
+      await session.send("Emulation.setPageScaleFactor", {
+        pageScaleFactor: 1.18,
+      });
+      await phone.waitForFunction(() => {
+        const view = visualViewport;
+        return (
+          view.width < innerWidth &&
+          [...document.querySelectorAll("#touch button")].every((button) => {
+            const r = button.getBoundingClientRect();
+            return (
+              r.width >= 44 &&
+              r.left >= view.offsetLeft &&
+              r.top >= view.offsetTop &&
+              r.right <= view.offsetLeft + view.width &&
+              r.bottom <= view.offsetTop + view.height &&
+              document.elementFromPoint(
+                r.x + r.width / 2,
+                r.y + r.height / 2,
+              ) === button
+            );
+          })
+        );
+      });
+      await phone.locator(selector).tap();
+      await session.send("Emulation.setPageScaleFactor", {
+        pageScaleFactor: 1,
+      });
+      await phone.waitForFunction(() => visualViewport.scale === 1);
+    }
+    await checkVisibleControls("#use");
+    assert.ok(await phone.evaluate(() => sim.drive));
     async function point(name, id) {
       const box = await phone
         .getByRole("button", { name, exact: true })
@@ -107,6 +137,9 @@ const { chromium } = require("playwright-core"),
       session.send("Input.dispatchTouchEvent", { type, touchPoints });
     const forward = await point("Forward", 1),
       right = await point("Right", 2);
+    const beforeTap = await phone.evaluate(() => sim.P.z);
+    await phone.getByRole("button", { name: "Forward" }).tap();
+    await phone.waitForFunction((z) => sim.P.z < z, beforeTap);
     const start = await phone.evaluate(() => sim.P.toArray());
     await touch("touchStart", forward);
     await touch("touchStart", forward, right);
@@ -117,7 +150,7 @@ const { chromium } = require("playwright-core"),
     await touch("touchEnd");
     assert.equal(await phone.locator(".held").count(), 0);
     await phone.setViewportSize({ width: 844, height: 390 });
-    await phone.locator('[data-action="KeyQ"]').tap();
+    await checkVisibleControls('[data-action="KeyQ"]');
     assert.equal(await phone.evaluate(() => sim.data.who), 1);
     await touch("touchStart", await point("Boost", 1));
     await touch("touchCancel");
