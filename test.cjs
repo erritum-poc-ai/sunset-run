@@ -18,8 +18,13 @@ const { chromium } = require("playwright-core"),
       ).href + "#test",
     );
     await p.screenshot({ path: "shot.png" });
+    assert.match(await p.locator("#name").textContent(), /PUCCA/);
     await p.keyboard.press("q");
-    await p.screenshot({ path: "shotRio.png" });
+    await p
+      .locator("#name")
+      .filter({ hasText: "GARU" })
+      .waitFor({ timeout: 3000 });
+    await p.screenshot({ path: "shotGaru.png" });
     await p.keyboard.press("e");
     assert.deepEqual(await p.evaluate(() => [sim.drive, sim.data.who]), [
       true,

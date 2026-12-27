@@ -247,144 +247,200 @@ for (let [geo, list] of batches) {
 }
 batches.clear();
 const round = new T.SphereGeometry(0.5, 32, 24);
-function actor(rio) {
+// Draw in the supplied front view's proportions, then project onto the face.
+function expression(garu, blink) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 880;
+  canvas.height = 840;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(4, 4);
+  ctx.fillStyle = "#050408";
+  ctx.fillRect(0, 0, 220, 210);
+  ctx.strokeStyle = "#050408";
+  ctx.lineCap = "round";
+  function oval(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, 2 * PI);
+    ctx.fill();
+  }
+  function line(x, y, x2, y2, width) {
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  oval(110, 120, 96, 82, garu ? "#ffebdc" : "#ffdfd2");
+  for (const s of [-1, 1]) {
+    if (garu) {
+      const x = 110 + s * 55;
+      if (blink) line(x - 20, 122, x + 20, 122, 7);
+      else {
+        oval(x, 122, 32, 32, "#050408");
+        oval(x, 122, 25, 25, "white");
+        oval(x, 122, 11, 11, "#050408");
+      }
+      line(110 + s * 26, 102, 110 + s * 76, 77, 11);
+    } else {
+      oval(110 + s * 58, 166, 16, 16, "#f57691");
+      line(110 + s * 28, 134, 110 + s * 81, 118, 7);
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(110 + s * 55, 66);
+      ctx.quadraticCurveTo(110 + s * 74, 60, 110 + s * 86, 78);
+      ctx.stroke();
+    }
+  }
+  if (garu) line(89, 165, 131, 165, 7);
+  else {
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(110, 158, 12, 0, PI);
+    ctx.stroke();
+  }
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  return new T.MeshBasicMaterial({ map });
+}
+function actor(garu) {
   const g = group(),
     body = group(g),
     legs = [],
-    eyes = [],
     arms = [];
-  const hair = rio ? 0x10122c : 0x230f26,
-    coat = rio ? 0x2847db : 0xff3859,
-    accent = rio ? 0x24ead5 : yellow,
-    skin = rio ? 0xffc898 : 0xffdbb0;
-  const oval = (c, x, y, z, w, h, d, a = 0) =>
-    shape(body, c, x, y, z, w, h, d, round, a);
-  shape(g, ink, 0, 0.05, 0, 1.22, 0.05, 1, ball);
-  oval(coat, 0, 0.78, 0, 0.84, 0.83, 0.64);
-  oval(white, 0, 0.77, -0.23, 0.36, 0.68, 0.2);
-  oval(accent, 0, 0.95, 0.21, 0.79, 0.48, 0.48);
-  oval(hair, 0, 1.76, 0.075, 1.73, 1.54, 1.45);
-  oval(skin, 0, 1.58, -0.215, 1.49, 1.13, 1.04);
-  for (let s of [-1, 1]) {
-    oval(skin, 0.71 * s, 1.5, -0.14, 0.24, 0.31, 0.21);
-    oval(hair, s * 0.68, 1.85, -0.27, 0.26, 0.68, 0.36, s * 0.21);
-    const eye = group(body);
-    eye.position.set(s * 0.29, 1.57, -0.7);
-    eyes.push(eye);
-    if (rio) shape(eye, 0x131224, 0, 0, 0, 0.105, 0.175, 0.07, round);
-    else {
-      const arch = new T.QuadraticBezierCurve3(
-        new T.Vector3(-0.112, -0.015, -0.024),
-        new T.Vector3(0, 0.113, -0.05),
-        new T.Vector3(0.112, -0.015, -0.024),
-      );
-      shape(
-        eye,
-        0x191121,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        new T.TubeGeometry(arch, 14, 0.027, 8, false),
-      );
-    }
-    oval(0xff7281, s * 0.435, 1.432, -0.622, 0.217, 0.124, 0.047);
-    if (rio) {
-      oval(hair, s * 0.288, 1.744, -0.69, 0.26, 0.066, 0.04, s * 0.35);
-      oval(ink, 0.823 * s, 1.64, 0, 0.29, 0.61, 0.62);
-      oval(accent, 0.878 * s, 1.64, 0, 0.24, 0.49, 0.49);
-      oval(coat, 0.927 * s, 1.64, 0, 0.182, 0.33, 0.33);
-    }
-    const arm = group(body);
-    arm.position.set(s * 0.36, 0.948, 0);
-    arms.push(arm);
-    arm.rotation.z = s * 0.34;
-    shape(arm, coat, 0, -0.16, 0, 0.31, 0.5, 0.37, round);
-    shape(arm, accent, 0, -0.314, 0, 0.27, 0.105, 0.29, tube);
-    shape(arm, skin, 0, -0.427, 0, 0.244, 0.247, 0.27, round);
-    let l = group(g);
-    l.position.x = s * 0.19;
-    legs.push(l);
-    shape(l, ink, 0, 0.39, 0, 0.29, 0.5, 0.36, round);
-    shape(l, white, 0, 0.173, -0.066, 0.344, 0.28, 0.56, round);
-    shape(l, coat, 0, 0.115, -0.066, 0.35, 0.12, 0.55, round);
-  }
-  oval(hair, 0, 2.09, -0.28, 1.55, 0.81, 0.92);
-  oval(hair, 0.29, 2.025, -0.592, 0.882, 0.343, 0.318, -0.38);
-  oval(hair, -0.397, 1.984, -0.54, 0.615, 0.333, 0.264, 0.549);
-  if (rio) {
-    oval(accent, 0, 1.91, 0.06, 1.8, 1.43, 0.243);
-    oval(hair, 0.134, 2.39, -0.27, 0.95, 0.35, 0.63, 0.29);
-    oval(0x1cbacb, 0.278, 2.053, -0.731, 0.48, 0.093, 0.066, -0.39);
-    oval(ink, -0.015, 1.371, -0.707, 0.164, 0.038, 0.032, 0.16);
-  } else {
-    oval(hair, -0.874, 2.178, 0.138, 0.83, 0.667, 0.71, -0.68);
-    oval(hair, -1.053, 1.979, 0.14, 0.44, 0.65, 0.59, -0.54);
-    oval(accent, -0.67, 2.21, -0.01, 0.38, 0.57, 0.59, 0.66);
-    for (let j = 0; j < 5; j++) {
-      let a = j * PI * 0.4;
-      oval(
-        yellow,
-        -0.665 + 0.096 * sin(a),
-        2.18 + 0.096 * cos(a),
-        -0.572,
-        0.133,
-        0.251,
-        0.1,
-        -a,
-      );
-    }
-    oval(pink, -0.665, 2.18, -0.625, 0.143, 0.143, 0.1);
-    oval(ink, 0, 1.377, -0.71, 0.194, 0.131, 0.034);
-    oval(0xff547b, 0, 1.35, -0.725, 0.133, 0.066, 0.015);
-  }
-  // Cross-body courier bag
-  shape(body, ink, 0, 0.81, 0.343, 0.112, 0.82, 0.066, cube, -0.84);
-  oval(accent, -0.139, 0.698, 0.359, 0.59, 0.427, 0.25);
-  oval(white, -0.139, 0.712, 0.483, 0.14, 0.14, 0.036);
-  // Give the actors flat fills and a separate ink silhouette around the larger shapes.
-  const inkEdge = new T.MeshBasicMaterial({
-    color: 0x120d21,
-    side: T.BackSide,
-  });
-  const parts = [];
-  g.traverse((node) => {
-    if (node.isMesh) parts.push(node);
-  });
-  for (const part of parts) {
-    part.material = new T.MeshBasicMaterial({ color: part.material.color });
-    const size = part.scale;
-    if (
-      Math.min(size.x, size.y, size.z) < 0.18 ||
-      part.geometry.type === "TubeGeometry"
-    )
-      continue;
-    const edge = new T.Mesh(part.geometry, inkEdge);
-    edge.scale.set(1 + 0.058 / size.x, 1 + 0.058 / size.y, 1 + 0.058 / size.z);
-    part.add(edge);
+  const black = 0x050408,
+    red = 0xeb1529,
+    skin = 0xffdfd2;
+  const flat = new Map();
+  function part(parent, color, x, y, z, w, h, d, geo = round, angle = 0) {
+    if (!flat.has(color)) flat.set(color, new T.MeshBasicMaterial({ color }));
+    const mesh = new T.Mesh(geo, flat.get(color));
+    mesh.position.set(x, y, z);
+    mesh.scale.set(w, h, d);
+    mesh.rotation.z = angle;
+    parent.add(mesh);
+    return mesh;
   }
   const head = group(body);
-  for (const part of [...body.children]) {
-    if (part.position.y > 1.2) head.add(part);
+  head.position.y = 1.82;
+  head.rotation.x = 0.16;
+  const faceGeo = new T.SphereGeometry(0.5, 64, 48, PI, PI);
+  const { position, uv } = faceGeo.attributes;
+  for (let i = 0; i < position.count; i++)
+    uv.setXY(i, 0.5 - position.getX(i), 0.5 + position.getY(i));
+  const open = expression(garu, false),
+    closed = garu ? expression(true, true) : open;
+  const face = part(head, black, 0, 0, 0, 1.56, 1.49, 1.32, faceGeo);
+  face.material = open;
+  part(
+    head,
+    black,
+    0,
+    0,
+    0,
+    1.56,
+    1.49,
+    1.32,
+    new T.SphereGeometry(0.5, 64, 48, 0, PI),
+  );
+  part(g, ink, 0, 0.05, 0, 1.24, 0.05, 1, ball);
+  const jacket = new T.CylinderGeometry(0.324, 0.56, 0.72, 40);
+  part(body, black, 0, 0.94, 0, 1, 1, 0.69, jacket);
+  if (!garu) part(body, red, 0, 0.97, -0.003, 0.916, 0.958, 0.718, jacket);
+  for (const s of [-1, 1]) {
+    if (garu) {
+      const tuft = group(head);
+      tuft.position.set(s * 0.65, 0.296, 0);
+      tuft.rotation.z = s * 0.424;
+      tuft.scale.x = s;
+      part(tuft, black, 0.14, 0, 0, 0.29, 0.278, 0.28, cube);
+      part(tuft, red, 0.15, 0, 0, 0.092, 0.29, 0.3, cube);
+      const spikes = new T.Shape();
+      [
+        [0.21, -0.14],
+        [0.58, -0.37],
+        [0.535, -0.14],
+        [0.77, -0.095],
+        [0.59, 0.052],
+        [0.748, 0.248],
+        [0.424, 0.263],
+        [0.466, 0.49],
+        [0.21, 0.14],
+      ].forEach(([x, y], i) => (i ? spikes.lineTo(x, y) : spikes.moveTo(x, y)));
+      spikes.closePath();
+      part(
+        tuft,
+        black,
+        0,
+        0,
+        -0.124,
+        1,
+        1,
+        1,
+        new T.ExtrudeGeometry(spikes, { depth: 0.248, bevelEnabled: false }),
+      );
+    } else {
+      part(head, black, s * 0.863, 0.347, 0.043, 0.795, 0.795, 0.795);
+      part(
+        head,
+        red,
+        s * 0.705,
+        0.264,
+        -0.078,
+        0.225,
+        0.498,
+        0.54,
+        round,
+        -s * 0.49,
+      );
+    }
+    const arm = group(body);
+    arm.position.set(s * 0.32, 1.104, 0);
+    arm.rotation.z = s * 0.79;
+    arms.push(arm);
+    part(arm, black, 0, -0.244, 0, 0.449, 0.526, 0.44, tube);
+    part(arm, black, 0, -0.541, 0, 0.45, 0.45, 0.454);
+    part(arm, garu ? red : skin, 0, -0.55, 0, 0.347, 0.347, 0.61);
+    if (!garu) part(arm, red, 0, -0.226, 0, 0.374, 0.434, 0.585, tube);
+    const leg = group(g);
+    legs.push(leg);
+    leg.position.x = s * 0.218;
+    part(leg, black, 0, 0.45, 0, 0.39, 0.41, 0.399, tube);
+    part(leg, black, 0, 0.25, 0, 0.39, 0.39, 0.402);
   }
-  head.scale.set(1.17, 1.065, 1.08);
-  head.position.y = -0.16;
-  g.userData = { legs, body, eyes, arms };
+  if (garu) {
+    const heart = new T.Shape();
+    heart.moveTo(0, -0.148);
+    heart.bezierCurveTo(-0.05, -0.11, -0.18, -0.014, -0.18, 0.063);
+    heart.bezierCurveTo(-0.18, 0.17, -0.055, 0.19, 0, 0.115);
+    heart.bezierCurveTo(0.055, 0.19, 0.18, 0.17, 0.18, 0.063);
+    heart.bezierCurveTo(0.18, -0.014, 0.05, -0.11, 0, -0.148);
+    part(
+      body,
+      red,
+      0,
+      0.839,
+      -0.395,
+      1,
+      1,
+      1,
+      new T.ExtrudeGeometry(heart, { depth: 0.13, bevelEnabled: false }),
+    );
+  }
+  g.userData = { legs, body, face, open, closed, arms };
   return g;
 }
 function portrait(hero, index) {
   const studio = new T.Scene(),
-    lens = new T.OrthographicCamera(-1.27, 1.27, 1.27, -1.27, 0.1, 10);
+    lens = new T.OrthographicCamera(-1.41, 1.41, 1.41, -1.41, 0.1, 10);
   studio.background = new T.Color(index ? 0x51e5da : 0xffae42);
   studio.add(
     hero,
     new T.HemisphereLight(0xffffff, 0xffe6ef, 2.1),
     light.clone(),
   );
-  lens.position.set(0, 1.61, -5);
-  lens.lookAt(0, 1.61, 0);
+  lens.position.set(0, 1.81, -5);
+  lens.lookAt(0, 1.81, 0);
   renderer.setSize(180, 180, false);
   renderer.render(studio, lens);
   return renderer.domElement.toDataURL();
@@ -550,7 +606,7 @@ function mission() {
     el("face").src = portraits[previous];
   }
   el("name").textContent =
-    (data.who ? "RIO" : "KIT") + "   •   REP " + data.rep;
+    (data.who ? "GARU" : "PUCCA") + "   •   REP " + data.rep;
   el("cash").textContent = "$" + data.cash;
   el("heat").textContent = heat ? "★★★" : "";
   el("area").textContent =
@@ -681,7 +737,7 @@ function garage() {
 function pause() {
   panel(
     "Cruise controls",
-    "W / S move or reverse. A / D turn. Hold Shift to sprint or boost. Space brakes. E interacts or enters and exits your car. Q swaps drivers. Kit runs faster. Rio has a higher top speed. Follow the gold marker on the north-up map. Pink marks your car.<br><br>Jobs completed: " +
+    "W / S move or reverse. A / D turn. Hold Shift to sprint or boost. Space brakes. E interacts or enters and exits your car. Q swaps drivers. Pucca runs faster. Garu has a higher top speed. Follow the gold marker on the north-up map. Pink marks your car.<br><br>Jobs completed: " +
       data.win,
     [
       ["Resume", () => {}],
@@ -714,7 +770,7 @@ onkeydown = (e) => {
   if (e.code === "KeyE") interact();
   if (e.code === "KeyQ") {
     data.who ^= 1;
-    toast(data.who ? "Rio • Fast driver" : "Kit • Fast runner");
+    toast(data.who ? "Garu • Fast driver" : "Pucca • Fast runner");
   }
   save();
 };
@@ -818,9 +874,8 @@ function update(dt) {
     g.userData.body.position.y =
       Math.abs(stride) * 0.08 + sin(time * 3) * 0.018;
     g.userData.body.rotation.z = sin(time * 2) * 0.025;
-    g.userData.eyes.forEach(
-      (eye) => (eye.scale.y = time % 3.5 > 3.36 ? 0.1 : 1),
-    );
+    g.userData.face.material =
+      time % 3.5 > 3.36 ? g.userData.closed : g.userData.open;
     g.userData.arms.forEach(
       (arm, j) => (arm.rotation.x = stride * (j ? 0.78 : -0.78)),
     );
@@ -906,3 +961,4 @@ if (location.hash === "#test")
     },
   };
 frame(last);
+
