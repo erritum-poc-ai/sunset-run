@@ -13,7 +13,7 @@ concurrency:
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: dev
     steps:
@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx --no-install playwright-core install chromium --only-shell
+      - run: google-chrome --version
       - run: npm test
       - run: mkdir dist && cp index.html play.js THREE-LICENSE.txt staticwebapp.config.json dist/
       - name: Deploy static dist to Azure Static Web Apps
@@ -37,4 +37,3 @@ jobs:
           app_location: dist
           skip_app_build: true
           skip_api_build: true
-

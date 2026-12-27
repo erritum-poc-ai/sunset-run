@@ -1,5 +1,7 @@
 # Sunset Run
 
+[Play Sunset Run in your browser](https://calm-plant-0f187cc00.5.azurestaticapps.net/) · Desktop keyboard and WebGL 2 required.
+
 A single-player 3D driving RPG prototype in Sol Bay. Play as Pucca the courier or Garu the street racer, meet Luna at the beach café, and choose between a food delivery and a high-risk courier job.
 
 ![Sunset Run on Palm Beach](preview.png)
@@ -33,3 +35,14 @@ This prototype has one repeatable branching mission. Traffic follows fixed lanes
 
 ![Garu at Palm Beach](garu.png)
 
+## Azure deployment
+
+The public development site uses Azure Static Web Apps Free. To release a game change, run **Deploy web to Azure Static Web Apps** from Actions on main. It builds and tests the game before publishing the static files. Only the dev environment supplies the deployment token. To roll back, revert the affected game commit on main and dispatch a new release.
+
+Infrastructure uses the sunset-run-dev HCP Terraform workspace with manual configuration uploads, separate OIDC plan and apply identities, and auto-apply disabled. To prepare an update from a reviewed commit, run the following from the repository root, substituting the reviewed revision for HEAD.
+
+```sh
+git archive --format=tar.gz --output=../sunset-infra.tar.gz HEAD infra/dev
+```
+
+Upload this archive as a configuration version, keeping the workspace working directory at infra/dev. Record the revision on the run and obtain approval for the exact plan before applying. Changes to infrastructure files do not automatically queue plans.
