@@ -1,6 +1,6 @@
 # Sunset Run
 
-[Play Sunset Run in your browser](https://calm-plant-0f187cc00.5.azurestaticapps.net/) · Desktop keyboard and WebGL 2 required.
+[Play Sunset Run in your browser](https://calm-plant-0f187cc00.5.azurestaticapps.net/) · Touchscreen or keyboard · WebGL 2 required.
 
 A single-player 3D driving RPG prototype in Sol Bay. Play as Pucca the courier or Garu the street racer, meet Luna at the beach café, and choose between a food delivery and a high-risk courier job.
 
@@ -8,7 +8,7 @@ A single-player 3D driving RPG prototype in Sol Bay. Play as Pucca the courier o
 
 ## Play offline
 
-Download and extract the repository, then open **index.html** in a desktop browser with WebGL 2. Keep play.js beside it. The game starts immediately. Press E to enter the pink coupe, then follow the gold marker north. Slow down and press E again at the café.
+Download and extract the repository, then open **index.html** in a browser with WebGL 2. Keep play.js beside it. The game starts immediately. On touchscreens, hold ▲ or ▼ to move, and use ◀ or ▶ with your other thumb to steer. Hold Sprint or Boost for faster forward movement. Tap the yellow button to enter, exit or interact. Switch changes characters and Menu pauses the game.\n\nOn a keyboard, press E to enter the pink coupe, then follow the gold marker north. Slow down and press E again at the café.
 
 | Keys | Action |
 | --- | --- |
@@ -30,7 +30,7 @@ Use Node.js 22+ and npm ci, then npm run build after editing game.js. Commit the
 
 Run npm test with Microsoft Edge installed. The smoke test uses Playwright with simulated travel between checkpoints. It checks movement, character switching, both jobs, payment, upgrades and saved state.
 
-This prototype has one repeatable branching mission. Traffic follows fixed lanes and patrols pursue directly, so the patrol can cut across buildings. Desktop keyboard controls only.
+This prototype has one repeatable branching mission. Traffic follows fixed lanes and patrols pursue directly, so the patrol can cut across buildings.
 
 
 ![Garu at Palm Beach](garu.png)

@@ -544,7 +544,7 @@ function toast(msg) {
   until = time + 3;
 }
 function panel(title, text, options) {
-  keys.clear();
+  clearInput();
   menu.innerHTML =
     "<small>SOL BAY &nbsp; / &nbsp; SUNSET RUN</small><h2>" +
     title +
@@ -615,7 +615,7 @@ function mission() {
     ? Math.round(Math.abs(v) * 3.6) + " KM/H"
     : "";
   el("action").textContent = drive ? "Exit" : "Enter car";
-  el("hint").textContent =
+  const hint =
     goal && dist(P, goal) < 5 && stage !== 0
       ? Math.abs(v) > 4
         ? "Slow down"
@@ -628,6 +628,13 @@ function mission() {
       : !drive && dist(P, C) < 6
         ? "[ E ]  Enter coupe"
         : "";
+  el("hint").textContent = hint;
+  if (mobile) {
+    const label = hint.replace("[ E ]  ", "") || el("action").textContent;
+    if (el("use").textContent !== label) el("use").textContent = label;
+    const boost = drive ? "Boost" : "Sprint";
+    if (el("boost").textContent !== boost) el("boost").textContent = boost;
+  }
 }
 function wanted() {
   heat = 16;
@@ -737,7 +744,10 @@ function garage() {
 function pause() {
   panel(
     "Cruise controls",
-    "W / S move or reverse. A / D turn. Hold Shift to sprint or boost. Space brakes. E interacts or enters and exits your car. Q swaps drivers. Pucca runs faster. Garu has a higher top speed. Follow the gold marker on the north-up map. Pink marks your car.<br><br>Jobs completed: " +
+    (mobile
+      ? "Hold the arrows to move and steer. Sprint or Boost moves you forward faster. Tap the yellow button to interact. Tap Switch to swap drivers. "
+      : "W / S move or reverse. A / D turn. Hold Shift to sprint or boost. Space brakes. E interacts or enters and exits your car. Q swaps drivers. ") +
+      "Pucca runs faster. Garu has a higher top speed. Follow the gold marker on the north-up map. Pink marks your car.<br><br>Jobs completed: " +
       data.win,
     [
       ["Resume", () => {}],
@@ -763,19 +773,72 @@ function pause() {
 onkeydown = (e) => {
   if (menu.open || e.repeat) return;
   keys.add(e.code);
-  if (e.code === "Escape") {
-    e.preventDefault();
+  if (e.code === "Escape") e.preventDefault();
+  action(e.code);
+};
+function action(code) {
+  if (code === "Escape") {
     pause();
   }
-  if (e.code === "KeyE") interact();
-  if (e.code === "KeyQ") {
+  if (code === "KeyE") interact();
+  if (code === "KeyQ") {
     data.who ^= 1;
     toast(data.who ? "Garu • Fast driver" : "Pucca • Fast runner");
   }
   save();
-};
+}
 onkeyup = (e) => keys.delete(e.code);
-onblur = () => keys.clear();
+const mobile =
+  navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
+document.documentElement.classList.toggle("mobile", mobile);
+const touches = new Map();
+const held = new Set();
+function syncTouches() {
+  held.clear();
+  for (const button of touches.values()) held.add(button.dataset.hold);
+  for (const button of document.querySelectorAll("[data-hold]"))
+    button.classList.toggle("held", held.has(button.dataset.hold));
+}
+function clearInput() {
+  keys.clear();
+  touches.clear();
+  syncTouches();
+}
+for (const button of document.querySelectorAll("[data-hold]")) {
+  button.onpointerdown = (event) => {
+    if (menu.open || event.button !== 0) return;
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    touches.set(event.pointerId, button);
+    syncTouches();
+  };
+  button.onpointerup =
+    button.onpointercancel =
+    button.onlostpointercapture =
+      (event) => {
+        if (touches.delete(event.pointerId)) syncTouches();
+      };
+}
+for (const button of document.querySelectorAll("[data-action]")) {
+  // A second finger may not produce a click while the first holds a pedal.
+  button.onpointerdown = (event) => {
+    if (event.button === 0 && !menu.open) action(button.dataset.action);
+  };
+  button.onclick = (event) => {
+    if (event.detail === 0 && !menu.open) action(button.dataset.action);
+  };
+}
+onblur = clearInput;
+document.addEventListener("visibilitychange", clearInput);
+window.addEventListener("resize", clearInput);
+function pressed(code) {
+  return (
+    keys.has(code) ||
+    held.has(code) ||
+    (code === "KeyW" && held.has("ShiftLeft"))
+  );
+}
+
 function valid(x, z, r) {
   return (
     x >= -171 + r &&
@@ -828,11 +891,11 @@ function radar() {
 const inkCSS = "#19182c";
 function update(dt) {
   time += dt;
-  let axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
+  let axis = (a, b) => Number(pressed(a)) - Number(pressed(b));
   let turn = axis("KeyA", "KeyD") + axis("ArrowLeft", "ArrowRight"),
     gas = axis("KeyW", "KeyS") + axis("ArrowUp", "ArrowDown");
-  let boost = keys.has("ShiftLeft") || keys.has("ShiftRight"),
-    brake = keys.has("Space");
+  let boost = pressed("ShiftLeft") || pressed("ShiftRight"),
+    brake = pressed("Space");
   let top = drive
     ? (data.who ? 31 : 25) * (data.engine ? 1.2 : 1)
     : data.who
@@ -961,4 +1024,3 @@ if (location.hash === "#test")
     },
   };
 frame(last);
-
