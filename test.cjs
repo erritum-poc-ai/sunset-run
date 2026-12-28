@@ -1,6 +1,9 @@
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 (async () => {
+  const bundle = require("node:fs").readFileSync("play.js", "utf8");
+  assert.doesNotMatch(bundle, /Math\.random\s*\(/);
+  assert.match(bundle, /\.getRandomValues\(/);
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
     channel:
