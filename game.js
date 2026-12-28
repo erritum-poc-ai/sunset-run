@@ -14,6 +14,8 @@ const scene = new T.Scene(),
 const mobile =
   navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches;
 document.documentElement.classList.toggle("mobile", mobile);
+const portal = el("portal");
+portal.hidden = new URLSearchParams(location.search).get("from") !== "app-club";
 const renderer = new T.WebGLRenderer({
   canvas: el("world"),
   antialias: !mobile,
@@ -22,11 +24,15 @@ const game = el("game");
 function resize() {
   // Browser bars and page zoom can leave only part of the layout viewport visible.
   const view = window.visualViewport;
+  const bar = portal.offsetHeight;
   if (mobile && view) {
     game.style.left = view.offsetLeft + "px";
-    game.style.top = view.offsetTop + "px";
+    game.style.top = view.offsetTop + bar + "px";
     game.style.width = Math.floor(view.width) + "px";
-    game.style.height = Math.floor(view.height) + "px";
+    game.style.height = Math.max(1, Math.floor(view.height) - bar) + "px";
+  } else if (bar) {
+    game.style.top = bar + "px";
+    game.style.height = "calc(100% - " + bar + "px)";
   }
   const { clientWidth: width, clientHeight: height } = game;
   if (!width || !height) return;

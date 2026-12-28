@@ -27,6 +27,17 @@ const { chromium } = require("playwright-core"),
           require("node:path").resolve("index.html"),
         ).href) + "#test",
     );
+    assert.ok(await p.locator("#portal").isHidden());
+    const launch = new URL(p.url());
+    launch.searchParams.set("from", "app-club");
+    const opened = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await opened.goto(launch.href);
+    const back = opened.getByRole("link", { name: /Back to portal/ });
+    assert.equal(await back.getAttribute("href"), "https://erritum-poc-ai.github.io/pucca-garu-portal/#apps");
+    assert.ok(await back.isVisible());
+    const box = await back.boundingBox();
+    assert.ok(box.height >= 44 && box.y + box.height <= (await opened.locator("#game").boundingBox()).y);
+    await opened.close();
     await p.screenshot({ path: "shot.png" });
     assert.match(await p.locator("#name").textContent(), /PUCCA/);
     await p.keyboard.press("q");
