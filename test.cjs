@@ -33,7 +33,7 @@ const { chromium } = require("playwright-core"),
     const opened = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await opened.goto(launch.href);
     const back = opened.getByRole("link", { name: /Back to portal/ });
-    assert.equal(await back.getAttribute("href"), "https://erritum-poc-ai.github.io/pucca-garu-portal/#apps");
+    assert.equal(await back.getAttribute("href"), "https://pucca-garu-portal.pages.dev/#apps");
     assert.ok(await back.isVisible());
     const box = await back.boundingBox();
     assert.ok(box.height >= 44 && box.y + box.height <= (await opened.locator("#game").boundingBox()).y);
