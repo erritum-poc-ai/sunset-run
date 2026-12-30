@@ -12,10 +12,10 @@ let voices,
   context,
   sample,
   effectsBus,
-  allMuted = false,
+  allMuted = true,
   muted = false;
 try {
-  allMuted = localStorage.sunsetAllMuted === "1";
+  allMuted = localStorage.sunsetAllMuted !== "0";
   muted = localStorage.sunsetMuted === "1";
 } catch {}
 const sound = document.getElementById("sound");
