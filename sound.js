@@ -1,15 +1,28 @@
-// A mono sneaker step, embedded so the offline build needs no fetch.
+// Bundle all audio so the game also works from file://.
+import music from "./audio/sunset.mp3";
+import pucca from "./audio/pucca.wav";
+import garu from "./audio/garu.wav";
 import step from "./step.js";
-let context,
+let cues,
+  context,
   sample,
   muted = false;
 try {
   muted = localStorage.sunsetMuted === "1";
 } catch {}
-function unlock() {
+function unlock(event) {
+  const touchStart =
+    event?.type === "pointerdown" && event.pointerType === "touch";
+  if (autostart && !touchStart) {
+    autostart = false;
+    play();
+  }
   if (muted || !window.AudioContext) return;
   if (!context) {
     context = new AudioContext();
+    cues = [pucca, garu].map((bytes) =>
+      context.decodeAudioData(bytes.slice().buffer).catch(() => null),
+    );
     const bytes = Uint8Array.from(atob(step), (c) => c.charCodeAt(0));
     context.decodeAudioData(bytes.buffer).then((buffer) => (sample = buffer));
   }
@@ -33,8 +46,20 @@ function tone(from, to, duration, delay = 0) {
 }
 export function effect(name, who = 0) {
   if (!context || muted || document.hidden) return;
-  if (name === "switch")
-    return who ? tone(780, 220, 0.22) : tone(420, 1400, 0.23);
+  if (name === "switch" || name === "reward") {
+    cues[who].then((buffer) => {
+      if (muted || document.hidden) return;
+      if (!buffer) return who ? tone(780, 220, 0.22) : tone(420, 1400, 0.23);
+      const source = context.createBufferSource(),
+        gain = context.createGain();
+      source.buffer = buffer;
+      source.playbackRate.value = name === "reward" ? 1.2 : 1;
+      gain.gain.value = who ? 0.68 : 0.95;
+      source.connect(gain).connect(context.destination);
+      source.start();
+    });
+    if (name === "switch") return;
+  }
   if (name === "reward") {
     tone(950, 1260, 0.19);
     return tone(1540, 1600, 0.32, 0.09);
@@ -54,7 +79,19 @@ export function effect(name, who = 0) {
 }
 
 const player = new Audio();
-player.volume = 0.55;
+const theme = URL.createObjectURL(new Blob([music], { type: "audio/mpeg" }));
+let autostart = true;
+try {
+  autostart = localStorage.sunsetMusicPaused !== "1";
+} catch {}
+function rememberPause(paused) {
+  try {
+    localStorage.sunsetMusicPaused = paused ? "1" : "0";
+  } catch {}
+}
+player.src = theme;
+player.loop = true;
+player.volume = 0.32;
 const picker = document.createElement("input");
 picker.type = "file";
 picker.accept = "audio/*";
@@ -72,7 +109,7 @@ function refresh() {
   toggle.textContent = player.paused ? "Play" : "Pause";
   status.textContent = files.length
     ? index + 1 + " / " + files.length + " · " + files[index].name
-    : "Choose audio files from this device. They stay on your device.";
+    : "Sunset Run · Sol Bay Chase";
 }
 function play() {
   player.play().catch((error) => {
@@ -83,14 +120,20 @@ function play() {
 function select(i) {
   if (url) URL.revokeObjectURL(url);
   index = i;
-  url = URL.createObjectURL(files[index]);
-  player.src = url;
+  player.loop = !files.length;
+  player.volume = files.length ? 0.55 : 0.32;
+  url = files.length ? URL.createObjectURL(files[index]) : null;
+  player.src = url || theme;
   refresh();
   play();
 }
-player.onended = () => select((index + 1) % files.length);
+player.onended = () => files.length && select((index + 1) % files.length);
 player.onplay = player.onpause = refresh;
-toggle.onclick = () => (player.paused ? play() : player.pause());
+toggle.onclick = () => {
+  if (!files.length) rememberPause(!player.paused);
+  if (player.paused) play();
+  else player.pause();
+};
 picker.onchange = () => {
   if (!picker.files.length) return;
   files = Array.from(picker.files);
@@ -114,7 +157,6 @@ player.ontimeupdate = player.ondurationchange = () => {
 function showTracks() {
   tracks.replaceChildren(status);
   refresh();
-  if (!files.length) return;
   const row = document.createElement("div");
   row.className = "row";
   row.append(toggle);
@@ -129,8 +171,19 @@ function showTracks() {
     row.append(next);
   }
   tracks.append(seek, row);
+  if (files.length) {
+    const restore = document.createElement("button");
+    restore.textContent = "Play default music";
+    restore.onclick = () => {
+      files = [];
+      rememberPause(false);
+      select(0);
+      showTracks();
+    };
+    tracks.append(restore);
+  }
 }
-export function soundMenu(menu) {
+export function soundMenu(menu, who) {
   const effects = document.createElement("button"),
     choose = document.createElement("button");
   function label() {
@@ -144,7 +197,7 @@ export function soundMenu(menu) {
     } catch {}
     label();
     unlock();
-    effect("switch");
+    effect("switch", who);
   };
   choose.textContent = "Choose music";
   choose.onclick = () => picker.click();

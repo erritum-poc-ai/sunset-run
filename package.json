@@ -2,7 +2,7 @@
   "name": "sunset-run",
   "private": true,
   "scripts": {
-    "build": "esbuild game.js --bundle --inject:./browser-random.js --minify --outfile=play.js",
+    "build": "esbuild game.js --bundle --loader:.mp3=binary --loader:.wav=binary --inject:./browser-random.js --minify --outfile=play.js",
     "test": "node test.cjs"
   },
   "dependencies": {

@@ -682,7 +682,7 @@ function interact() {
       data.cash += pay;
       data.rep += data.deal ? 2 : 1;
       data.win++;
-      effect("reward");
+      effect("reward", data.who);
       data.stage = 5;
       panel(
         "Job complete",
@@ -774,7 +774,7 @@ function radio() {
     ["Resume", () => {}],
     ["Back", pause],
   ]);
-  soundMenu(menu);
+  soundMenu(menu, data.who);
   menu.scrollTop = 0;
 }
 el("radio").onclick = radio;

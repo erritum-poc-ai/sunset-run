@@ -21,6 +21,14 @@ const { chromium } = require("playwright-core"),
       console.error(e);
       errors.push(e);
     });
+    await p.addInitScript(() => {
+      window.cueLengths = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.cueLengths.push(this.buffer.duration);
+        return start.apply(this, args);
+      };
+    });
     await p.goto(
       (process.env.GAME_URL ||
         require("node:url").pathToFileURL(
@@ -45,7 +53,11 @@ const { chromium } = require("playwright-core"),
       .locator("#name")
       .filter({ hasText: "GARU" })
       .waitFor({ timeout: 15000 });
+    await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.49) < 0.001));
     await p.screenshot({ path: "shotGaru.png" });
+    await p.keyboard.press("q");
+    await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.35) < 0.001));
+    await p.keyboard.press("q");
     await p.keyboard.press("e");
     assert.deepEqual(await p.evaluate(() => [sim.drive, sim.data.who]), [
       true,
@@ -143,6 +155,12 @@ const { chromium } = require("playwright-core"),
     assert.ok(await phone.evaluate(() => sim.drive));
     await phone.locator("#radio").tap();
     await phone.getByText("Sol Bay Radio").waitFor();
+    await phone.waitForFunction(() => {
+      const audio = document.querySelector("audio");
+      return audio.loop && audio.currentTime > 0;
+    });
+    await phone.getByText("Pause", { exact: true }).tap();
+    await phone.getByText("Play", { exact: true }).waitFor();
     await phone.getByText("Resume", { exact: true }).tap();
     async function point(name, id) {
       const box = await phone
@@ -227,6 +245,18 @@ const { chromium } = require("playwright-core"),
     await phone.getByText("Resume", { exact: true }).tap();
     await phone.waitForFunction(() => !document.querySelector("audio").paused);
 
+    await phone.locator("#radio").tap();
+    await phone.getByText("Play default music").tap();
+    await phone.waitForFunction(() => {
+      const audio = document.querySelector("audio");
+      return audio.loop && !audio.paused && audio.currentTime > 0;
+    });
+    await phone.getByText("Pause", { exact: true }).tap();
+    await phone.reload();
+    await phone.getByRole("button", {name: "Menu", exact: true}).tap();
+    await phone.getByText("Sound & music", {exact: true}).tap();
+    await phone.getByText("Play", { exact: true }).waitFor();
+    assert.ok(await phone.evaluate(() => document.querySelector("audio").paused));
     await phone.close();
     assert.deepEqual(errors, []);
     console.log(

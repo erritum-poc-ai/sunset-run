@@ -8,7 +8,9 @@ A single-player 3D driving RPG prototype in Sol Bay. Play as Pucca the courier o
 
 ## Sound and music
 
-Tap Radio beside the speedometer, press R, or open Menu → Sound & music. Open Spotify pauses the local player and opens Spotify separately. Spotify handles login and playback. Toggle character effects or select one or more local audio files. Tracks play in sequence and repeat until paused. The playlist lasts until reload and files never leave the device.
+The original Sol Bay Chase loop starts on your first tap or keypress. Pause it in Radio to keep it off across reloads. Pucca has a bubbly pop and Garu has a quick swoosh when switching characters or earning rewards.
+
+Tap Radio beside the speedometer, press R, or open Menu → Sound & music. Open Spotify pauses the local player and opens Spotify separately. Spotify handles login and playback. Toggle character effects or select one or more local audio files. Tracks play in sequence and repeat until paused. Choose Play default music to return to the built-in loop. The playlist lasts until reload and files never leave the device.
 
 ## Play offline
 
