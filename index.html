@@ -111,6 +111,29 @@
     #react:hover, #react:focus-visible {
       outline: 2px solid #ffce49;
     }
+    #sound {
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 0;
+      z-index: 1;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #17152cee;
+      box-shadow: 0 3px 0 #19132e42;
+      color: #ffcf47;
+    }
+    #sound:hover, #sound:focus-visible { outline: 2px solid #ffcf47; }
+    #sound[aria-pressed="true"] { color: white; }
+    #sound[aria-pressed="true"] .waves,
+    #sound[aria-pressed="false"] .cross { display: none; }
+    @container (max-height: 530px) and (min-width: 520px) {
+      #sound { top: 0; right: calc(100% + 9px); }
+    }
     #face {
       width: 58px;
       height: 58px;
@@ -379,6 +402,13 @@
       <div id="heat"></div>
     </div>
     <button id="react" type="button" aria-label="Hear character"></button>
+    <button id="sound" type="button" aria-label="Mute game audio" aria-pressed="false">
+      <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="waves" d="M16 9q2.5 3 0 6M19 6q5 6 0 12"/>
+        <path class="cross" d="m16 9 6 6m0-6-6 6"/>
+      </svg>
+    </button>
   </section>
   <footer>
     <canvas id="map" width="360" height="360"></canvas><b id="area"></b>
@@ -407,5 +437,5 @@
     </div>
   </div>
   </main>
-  <script src="play.js?v=voices1"></script>
+  <script src="play.js?v=volume1"></script>
 </html>

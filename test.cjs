@@ -49,6 +49,11 @@ const { chromium } = require("playwright-core"),
     await opened.close();
     await p.screenshot({ path: "shot.png" });
     assert.match(await p.locator("#name").textContent(), /PUCCA/);
+    await p.locator("#sound").click();
+    assert.ok(await p.evaluate(() => document.querySelector("audio").muted));
+    await p.mouse.click(480, 255);
+    assert.deepEqual(await p.evaluate(() => cueLengths), []);
+    await p.locator("#sound").click();
     await p.mouse.click(480, 255);
     await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.75) < 0.001));
     await p.evaluate(() => cueLengths.length = 0);
@@ -266,7 +271,13 @@ const { chromium } = require("playwright-core"),
       return audio.loop && !audio.paused && audio.currentTime > 0;
     });
     await phone.getByText("Pause", { exact: true }).tap();
+    await phone.getByText("Resume", { exact: true }).tap();
+    await phone.locator("#sound").tap();
     await phone.reload();
+    assert.equal(await phone.locator("#sound").getAttribute("aria-pressed"), "true");
+    assert.ok(await phone.evaluate(() => document.querySelector("audio").muted));
+    await phone.locator("#sound").tap();
+    assert.ok(await phone.evaluate(() => !document.querySelector("audio").muted));
     await phone.getByRole("button", {name: "Menu", exact: true}).tap();
     await phone.getByText("Sound & music", {exact: true}).tap();
     await phone.getByText("Play", { exact: true }).waitFor();

@@ -11,11 +11,16 @@ let voices,
   voiceRequest = 0,
   context,
   sample,
+  effectsBus,
+  allMuted = false,
   muted = false;
 try {
+  allMuted = localStorage.sunsetAllMuted === "1";
   muted = localStorage.sunsetMuted === "1";
 } catch {}
+const sound = document.getElementById("sound");
 function unlock(event) {
+  if (allMuted || (event && sound.contains(event.target))) return;
   const touchStart =
     event?.type === "pointerdown" && event.pointerType === "touch";
   if (autostart && !touchStart) {
@@ -25,6 +30,8 @@ function unlock(event) {
   if (muted || !window.AudioContext) return;
   if (!context) {
     context = new AudioContext();
+    effectsBus = context.createGain();
+    effectsBus.connect(context.destination);
     const decode = (bytes) =>
       context.decodeAudioData(bytes.slice().buffer).catch(() => null);
     voices = [giggle, grunt].map(decode);
@@ -46,18 +53,23 @@ function tone(from, to, duration, delay = 0) {
   gain.gain.setValueAtTime(0, start);
   gain.gain.linearRampToValueAtTime(0.13, start + 0.006);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  osc.connect(gain).connect(context.destination);
+  osc.connect(gain).connect(effectsBus);
   osc.start(start);
   osc.stop(start + duration);
 }
 export function effect(name, who = 0) {
-  if (!context || muted || document.hidden) return;
+  if (!context || allMuted || muted || document.hidden) return;
   if (name === "voice" || name === "reward") {
     const voice = name === "voice";
     const request = voice ? ++voiceRequest : null;
     const cues = voice ? voices : rewards;
     cues[who].then((buffer) => {
-      if (muted || document.hidden || (voice && request !== voiceRequest))
+      if (
+        allMuted ||
+        muted ||
+        document.hidden ||
+        (voice && request !== voiceRequest)
+      )
         return;
       if (!buffer) return who ? tone(780, 220, 0.22) : tone(420, 1400, 0.23);
       const source = context.createBufferSource(),
@@ -69,7 +81,7 @@ export function effect(name, who = 0) {
         activeVoice?.stop();
         activeVoice = source;
       }
-      source.connect(gain).connect(context.destination);
+      source.connect(gain).connect(effectsBus);
       source.start();
     });
     if (voice) return;
@@ -88,11 +100,29 @@ export function effect(name, who = 0) {
     ? 0.49
     : (who ? 0.86 : 1.12) + Math.random() * 0.06;
   gain.gain.value = door ? 0.85 : 0.43;
-  source.connect(gain).connect(context.destination);
+  source.connect(gain).connect(effectsBus);
   source.start();
 }
 
 const player = new Audio();
+function syncSound() {
+  sound.setAttribute("aria-pressed", String(allMuted));
+  sound.title = allMuted ? "Unmute game audio" : "Mute game audio";
+  player.muted = allMuted;
+  if (effectsBus) effectsBus.gain.value = allMuted ? 0 : 1;
+}
+syncSound();
+sound.onclick = () => {
+  allMuted = !allMuted;
+  syncSound();
+  try {
+    localStorage.sunsetAllMuted = allMuted ? "1" : "0";
+  } catch {}
+  if (allMuted) {
+    voiceRequest++;
+    activeVoice?.stop();
+  } else unlock();
+};
 const theme = URL.createObjectURL(new Blob([music], { type: "audio/mpeg" }));
 let autostart = true;
 try {
@@ -126,6 +156,7 @@ function refresh() {
     : "Sunset Run · Sol Bay Chase";
 }
 function play() {
+  autostart = false;
   player.play().catch((error) => {
     if (error.name !== "AbortError")
       status.textContent = "Couldn’t play this file. Try an MP3 or WAV.";
