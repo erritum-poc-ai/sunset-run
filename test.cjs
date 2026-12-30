@@ -49,11 +49,24 @@ const { chromium } = require("playwright-core"),
     await opened.close();
     await p.screenshot({ path: "shot.png" });
     assert.match(await p.locator("#name").textContent(), /PUCCA/);
-    await p.locator("#sound").click();
-    assert.ok(await p.evaluate(() => document.querySelector("audio").muted));
+    async function checkMuted(page) {
+      assert.equal(await page.locator("#sound").getAttribute("aria-pressed"), "true");
+      assert.ok(await page.evaluate(() => {
+        const audio = document.querySelector("audio");
+        return audio.muted && audio.paused;
+      }));
+    }
+    async function checkMusicAtRest(page) {
+      await page.waitForFunction(() => {
+        const audio = document.querySelector("audio");
+        return !audio.muted && !audio.paused && audio.currentTime > 0;
+      });
+    }
+    await checkMuted(p);
     await p.mouse.click(480, 255);
     assert.deepEqual(await p.evaluate(() => cueLengths), []);
     await p.locator("#sound").click();
+    await checkMusicAtRest(p);
     await p.mouse.click(480, 255);
     await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.75) < 0.001));
     await p.evaluate(() => cueLengths.length = 0);
@@ -111,6 +124,7 @@ const { chromium } = require("playwright-core"),
       assert.equal(await p.evaluate(() => sim.data.win), deal + 1);
     }
     await p.reload();
+    assert.equal(await p.locator("#sound").getAttribute("aria-pressed"), "false");
     assert.equal(await p.evaluate(() => sim.data.cash), 1150);
     await p.keyboard.press("Escape");
     await p.getByText("Garage • Upgrades").click({ timeout: 15000 });
@@ -130,6 +144,9 @@ const { chromium } = require("playwright-core"),
     await p.close();
     await phone.addInitScript(trackAudio);
     await phone.goto(gameUrl);
+    await checkMuted(phone);
+    await phone.locator("#sound").tap();
+    await checkMusicAtRest(phone);
     await phone.touchscreen.tap(195, 360);
     await phone.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.75) < 0.001));
     const swap = phone.getByRole("button", { name: "Switch" });
