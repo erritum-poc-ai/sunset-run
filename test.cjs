@@ -21,14 +21,15 @@ const { chromium } = require("playwright-core"),
       console.error(e);
       errors.push(e);
     });
-    await p.addInitScript(() => {
+    function trackAudio() {
       window.cueLengths = [];
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
         window.cueLengths.push(this.buffer.duration);
         return start.apply(this, args);
       };
-    });
+    }
+    await p.addInitScript(trackAudio);
     await p.goto(
       (process.env.GAME_URL ||
         require("node:url").pathToFileURL(
@@ -48,15 +49,18 @@ const { chromium } = require("playwright-core"),
     await opened.close();
     await p.screenshot({ path: "shot.png" });
     assert.match(await p.locator("#name").textContent(), /PUCCA/);
+    await p.mouse.click(480, 255);
+    await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.75) < 0.001));
+    await p.evaluate(() => cueLengths.length = 0);
     await p.keyboard.press("q");
     await p
       .locator("#name")
       .filter({ hasText: "GARU" })
       .waitFor({ timeout: 15000 });
-    await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.49) < 0.001));
+    await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.29) < 0.001));
     await p.screenshot({ path: "shotGaru.png" });
     await p.keyboard.press("q");
-    await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.35) < 0.001));
+    await p.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.75) < 0.001));
     await p.keyboard.press("q");
     await p.keyboard.press("e");
     assert.deepEqual(await p.evaluate(() => [sim.drive, sim.data.who]), [
@@ -119,7 +123,17 @@ const { chromium } = require("playwright-core"),
     phone.on("pageerror", (e) => errors.push(e));
     const gameUrl = p.url();
     await p.close();
+    await phone.addInitScript(trackAudio);
     await phone.goto(gameUrl);
+    await phone.touchscreen.tap(195, 360);
+    await phone.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.75) < 0.001));
+    const swap = phone.getByRole("button", { name: "Switch" });
+    await swap.tap();
+    await phone.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.29) < 0.001));
+    await phone.evaluate(() => cueLengths.length = 0);
+    await phone.getByRole("button", { name: "Hear Garu" }).tap();
+    await phone.waitForFunction(() => cueLengths.some(t => Math.abs(t - 0.29) < 0.001));
+    await swap.tap();
     const session = await phone.context().newCDPSession(phone);
     async function checkVisibleControls(selector) {
       await session.send("Emulation.setPageScaleFactor", {

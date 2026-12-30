@@ -2,8 +2,13 @@
 import music from "./audio/sunset.mp3";
 import pucca from "./audio/pucca.wav";
 import garu from "./audio/garu.wav";
+import giggle from "./audio/giggle.wav";
+import grunt from "./audio/grunt.wav";
 import step from "./step.js";
-let cues,
+let voices,
+  rewards,
+  activeVoice,
+  voiceRequest = 0,
   context,
   sample,
   muted = false;
@@ -20,9 +25,10 @@ function unlock(event) {
   if (muted || !window.AudioContext) return;
   if (!context) {
     context = new AudioContext();
-    cues = [pucca, garu].map((bytes) =>
-      context.decodeAudioData(bytes.slice().buffer).catch(() => null),
-    );
+    const decode = (bytes) =>
+      context.decodeAudioData(bytes.slice().buffer).catch(() => null);
+    voices = [giggle, grunt].map(decode);
+    rewards = [pucca, garu].map(decode);
     const bytes = Uint8Array.from(atob(step), (c) => c.charCodeAt(0));
     context.decodeAudioData(bytes.buffer).then((buffer) => (sample = buffer));
   }
@@ -46,19 +52,27 @@ function tone(from, to, duration, delay = 0) {
 }
 export function effect(name, who = 0) {
   if (!context || muted || document.hidden) return;
-  if (name === "switch" || name === "reward") {
+  if (name === "voice" || name === "reward") {
+    const voice = name === "voice";
+    const request = voice ? ++voiceRequest : null;
+    const cues = voice ? voices : rewards;
     cues[who].then((buffer) => {
-      if (muted || document.hidden) return;
+      if (muted || document.hidden || (voice && request !== voiceRequest))
+        return;
       if (!buffer) return who ? tone(780, 220, 0.22) : tone(420, 1400, 0.23);
       const source = context.createBufferSource(),
         gain = context.createGain();
       source.buffer = buffer;
       source.playbackRate.value = name === "reward" ? 1.2 : 1;
-      gain.gain.value = who ? 0.68 : 0.95;
+      gain.gain.value = voice ? 0.95 : who ? 0.68 : 0.95;
+      if (voice) {
+        activeVoice?.stop();
+        activeVoice = source;
+      }
       source.connect(gain).connect(context.destination);
       source.start();
     });
-    if (name === "switch") return;
+    if (voice) return;
   }
   if (name === "reward") {
     tone(950, 1260, 0.19);
@@ -197,7 +211,10 @@ export function soundMenu(menu, who) {
     } catch {}
     label();
     unlock();
-    effect("switch", who);
+    if (muted) {
+      voiceRequest++;
+      activeVoice?.stop();
+    } else effect("voice", who);
   };
   choose.textContent = "Choose music";
   choose.onclick = () => picker.click();

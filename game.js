@@ -630,6 +630,7 @@ function mission() {
   if (previous !== data.who) {
     previous = data.who;
     el("face").src = portraits[previous];
+    el("react").ariaLabel = el("react").title = previous ? "Hear Garu" : "Hear Pucca";
   }
   el("name").textContent =
     (data.who ? "GARU" : "PUCCA") + "   •   REP " + data.rep;
@@ -808,6 +809,20 @@ function pause() {
     ],
   );
 }
+function react() {
+  if (!menu.open) effect("voice", data.who);
+}
+el("react").onclick = react;
+const picker = new T.Raycaster();
+renderer.domElement.addEventListener("click", (event) => {
+  if (drive || menu.open) return;
+  const bounds = renderer.domElement.getBoundingClientRect();
+  picker.setFromCamera({
+    x: 2 * (event.clientX - bounds.left) / bounds.width - 1,
+    y: 1 - 2 * (event.clientY - bounds.top) / bounds.height,
+  }, camera);
+  if (picker.intersectObject(heroes[data.who]).length) react();
+});
 onkeydown = (e) => {
   if (menu.open || e.repeat) return;
   if (e.code === "KeyR") return radio();
@@ -822,7 +837,7 @@ function action(code) {
   if (code === "KeyE") interact();
   if (code === "KeyQ") {
     data.who ^= 1;
-    effect("switch", data.who);
+    react();
     toast(data.who ? "Garu • Fast driver" : "Pucca • Fast runner");
   }
   save();
