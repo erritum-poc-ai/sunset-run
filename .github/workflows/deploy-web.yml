@@ -1,6 +1,8 @@
 name: Deploy web to Azure Static Web Apps
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

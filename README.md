@@ -45,7 +45,7 @@ This prototype has one repeatable branching mission. Traffic follows fixed lanes
 
 ## Azure deployment
 
-The public development site uses Azure Static Web Apps Free. To release a game change, run **Deploy web to Azure Static Web Apps** from Actions on main. It builds and tests the game before publishing the static files. Only the dev environment supplies the deployment token. To roll back, revert the affected game commit on main and dispatch a new release.
+The public development site uses Azure Static Web Apps Free. Every push to `main`, including a merged pull request, starts **Deploy web to Azure Static Web Apps**. The workflow publishes only after the build and tests pass. Only the dev environment supplies the deployment token. To retry a deployment, run the workflow manually from Actions on `main`. To roll back, merge a pull request reverting the affected change. The merge triggers a fresh deployment.
 
 Infrastructure uses the sunset-run-dev HCP Terraform workspace with manual configuration uploads, separate OIDC plan and apply identities, and auto-apply disabled. To prepare an update from a reviewed commit, run the following from the repository root, substituting the reviewed revision for HEAD.
 
