@@ -2,6 +2,7 @@ const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 (async () => {
   const bundle = require("node:fs").readFileSync("play.js", "utf8");
+  assert.ok(Buffer.byteLength(bundle) < 1024 * 1024, "Keep play.js under 1 MiB");
   assert.doesNotMatch(bundle, /Math\.random\s*\(/);
   assert.match(bundle, /\.getRandomValues\(/);
   const browser = await chromium.launch({

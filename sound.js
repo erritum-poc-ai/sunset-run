@@ -1,5 +1,4 @@
-// Bundle all audio so the game also works from file://.
-import music from "./audio/sunset.mp3";
+// Inline short effects for offline decoding. Load the MP3 directly in the player.
 import pucca from "./audio/pucca.wav";
 import garu from "./audio/garu.wav";
 import giggle from "./audio/giggle.wav";
@@ -123,7 +122,7 @@ sound.onclick = () => {
     activeVoice?.stop();
   } else unlock();
 };
-const theme = URL.createObjectURL(new Blob([music], { type: "audio/mpeg" }));
+const theme = "./audio/sunset.mp3";
 let autostart = true;
 try {
   autostart = localStorage.sunsetMusicPaused !== "1";

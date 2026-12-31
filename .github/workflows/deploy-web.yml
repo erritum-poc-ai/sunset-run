@@ -30,7 +30,10 @@ jobs:
       - run: npm run build
       - run: google-chrome --version
       - run: npm test
-      - run: mkdir dist && cp index.html play.js THREE-LICENSE.txt staticwebapp.config.json dist/
+      - run: |
+          mkdir -p dist/audio
+          cp index.html play.js THREE-LICENSE.txt staticwebapp.config.json dist/
+          cp audio/sunset.mp3 dist/audio/
       - name: Deploy static dist to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
         with:
