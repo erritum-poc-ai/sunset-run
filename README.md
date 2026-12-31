@@ -16,7 +16,7 @@ Tap Radio beside the speedometer, press R, or open Menu → Sound & music. Open 
 
 ## Play offline
 
-Download and extract the repository, then open **index.html** in a browser with WebGL 2. Keep play.js beside it. The game starts immediately. On touchscreens, hold ▲ or ▼ to move, and use ◀ or ▶ with your other thumb to steer. Hold Sprint or Boost for faster forward movement. Tap the yellow button to enter, exit or interact. Switch changes characters and Menu pauses the game.\n\nOn a keyboard, press E to enter the pink coupe, then follow the gold marker north. Slow down and press E again at the café.
+Download and extract the repository, then open **index.html** in a browser with WebGL 2. Keep play.js and the audio directory beside it. Include audio/sunset.mp3 at the same relative path in every deployment. The game starts immediately. On touchscreens, hold ▲ or ▼ to move, and use ◀ or ▶ with your other thumb to steer. Hold Sprint or Boost for faster forward movement. Tap the yellow button to enter, exit or interact. Switch changes characters and Menu pauses the game.\n\nOn a keyboard, press E to enter the pink coupe, then follow the gold marker north. Slow down and press E again at the café.
 
 | Keys | Action |
 | --- | --- |
